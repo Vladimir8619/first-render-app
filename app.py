@@ -19,7 +19,7 @@ def index():
       <h1>Привет с Render!</h1>
       <p>Этот сайт развёрнут из репозитория <b>Vladimir8619/first-render-app</b> на GitHub.</p>
       <p>Любой <code>git push</code> в ветку <code>main</code> автоматически обновляет этот сервер.</p>
-      <p><small>Free instance &middot; Render.com</small></p>
+      <p><small>Free instance &middot; Render.com &middot; auto-deploy OK</small></p>
     </body>
     </html>
     """
