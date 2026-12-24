@@ -126,9 +126,43 @@
     return isNaN(d) ? String(s) : d.toLocaleDateString('ru-RU');
   }
 
-  function hhmm(iso) {
-    if (!iso) return '—';
-    return String(iso).slice(11, 16);
+  function hhmm(value) {
+    if (!value) return '—';
+    const m = String(value).match(/(\d{2}):(\d{2})/);
+    return m ? m[0] : '—';
+  }
+
+  function weatherTimeLabel(t) {
+    if (!t) return '—';
+    if (/Z$|[+-]\d{2}:\d{2}$/.test(String(t))) {
+      const d = new Date(t);
+      if (!isNaN(d)) {
+        try {
+          return new Intl.DateTimeFormat('ru-RU', {
+            timeZone: state.city.tz, hour: '2-digit', minute: '2-digit', hour12: false,
+          }).format(d);
+        } catch (e) { /* ignore */ }
+      }
+    }
+    return hhmm(t);
+  }
+
+  function isNightNow(w) {
+    const rise = String(w.sunrise || '').match(/(\d{2}):(\d{2})/);
+    const set = String(w.sunset || '').match(/(\d{2}):(\d{2})/);
+    if (!rise || !set) return false;
+    try {
+      const parts = {};
+      for (const p of new Intl.DateTimeFormat('en-GB', {
+        timeZone: state.city.tz, hour: '2-digit', minute: '2-digit', hour12: false,
+      }).formatToParts(new Date())) parts[p.type] = p.value;
+      const mins = (+parts.hour) * 60 + (+parts.minute);
+      const r = (+rise[1]) * 60 + (+rise[2]);
+      const s = (+set[1]) * 60 + (+set[2]);
+      return mins < r || mins >= s;
+    } catch (e) {
+      return false;
+    }
   }
 
   function timeNow() {
@@ -310,18 +344,20 @@
   function renderWeather() {
     const w = state.weather;
     if (!w) return;
-    const info = WMO[w.code] || ['Погода', 'cloud'];
-    const night = w.is_day === 0;
+    const fallback = WMO[w.code] || ['Погода', 'cloud'];
+    const desc = w.desc || fallback[0];
+    const kind = w.kind || fallback[1];
+    const night = w.is_day === 0 || (w.is_day == null && isNightNow(w));
     $('w-temp').textContent = fmtTemp(w.temp);
-    $('w-desc').textContent = info[0] + (night ? ' · ночь' : '');
-    $('w-icon').innerHTML = weatherIcon(info[1], !night);
-    $('w-feels').textContent = fmtTemp(w.feels) + ' °C';
+    $('w-desc').textContent = desc + (night ? ' · ночь' : '');
+    $('w-icon').innerHTML = weatherIcon(kind, !night);
+    $('w-feels').textContent = w.feels == null ? '—' : fmtTemp(w.feels) + ' °C';
     $('w-humidity').textContent = w.humidity == null ? '—' : Math.round(w.humidity) + '%';
     $('w-wind').textContent = fmt1(w.wind) + ' км/ч';
-    $('w-precip').textContent = fmt1(w.precip) + ' мм';
+    $('w-precip').textContent = w.precip == null ? '—' : fmt1(w.precip) + ' мм';
     $('w-sunrise').textContent = hhmm(w.sunrise);
     $('w-sunset').textContent = hhmm(w.sunset);
-    $('w-updated').textContent = w.time ? hhmm(w.time) : '—';
+    $('w-updated').textContent = weatherTimeLabel(w.time);
   }
 
   function renderWeatherError() {
