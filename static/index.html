@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Панель дня: точное время в выбранном часовом поясе, погода в городе, курсы валют ЦБ РФ, криптовалюты и драгоценные металлы.">
+  <title>Панель дня — время, погода, курсы</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%236ea8ff' stroke-width='4'/%3E%3Cpath d='M32 18v15l10 6' fill='none' stroke='%236ea8ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <div class="brand-title">Панель дня</div>
+          <div class="brand-sub">время · погода · валюты · криптовалюты · металлы</div>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="tz-field" for="tz-select">
+          <span class="tz-caption">Часовой пояс и город</span>
+          <select id="tz-select" aria-label="Выберите часовой пояс и город"></select>
+        </label>
+        <button id="refresh-btn" class="btn" type="button" title="Обновить все данные">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Обновить</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card hero" aria-label="Время и погода">
+        <div class="hero-clock">
+          <div class="hero-cityline">
+            <h1 id="hero-city">—</h1>
+            <span class="hero-country" id="hero-country"></span>
+          </div>
+          <div class="clock" id="clock-time">--:--:--</div>
+          <div class="hero-date" id="clock-date">—</div>
+          <div class="hero-tzline">
+            <span class="tz-pill" id="hero-tz">—</span>
+            <span class="tz-offset" id="hero-offset">—</span>
+          </div>
+        </div>
+
+        <div class="hero-weather" aria-live="polite">
+          <div class="weather-top">
+            <div class="wicon" id="w-icon" aria-hidden="true"></div>
+            <div>
+              <div class="wtemp"><span id="w-temp">—</span><span class="wunit">°C</span></div>
+              <div class="wdesc" id="w-desc">Загрузка погоды…</div>
+            </div>
+          </div>
+          <div class="wgrid">
+            <div><span>Ощущается</span><b id="w-feels">—</b></div>
+            <div><span>Влажность</span><b id="w-humidity">—</b></div>
+            <div><span>Ветер</span><b id="w-wind">—</b></div>
+            <div><span>Осадки</span><b id="w-precip">—</b></div>
+            <div><span>Восход</span><b id="w-sunrise">—</b></div>
+            <div><span>Закат</span><b id="w-sunset">—</b></div>
+          </div>
+          <div class="source">Погода: Open-Meteo <span class="sep">·</span> данные на <span id="w-updated">—</span></div>
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="card data-card">
+          <header class="card-head">
+            <h2>Курсы валют</h2>
+            <span class="chip">ЦБ РФ</span>
+          </header>
+          <p class="card-note" id="rates-note">Официальные курсы ЦБ РФ</p>
+          <ul class="rows" id="rates-list"><li class="row-msg">Загрузка…</li></ul>
+          <footer class="card-foot">Обновлено <span id="rates-updated">—</span></footer>
+        </article>
+
+        <article class="card data-card">
+          <header class="card-head">
+            <h2>Криптовалюты</h2>
+            <span class="chip">за 24 часа</span>
+          </header>
+          <p class="card-note">Цены в рублях и долларах США</p>
+          <ul class="rows" id="crypto-list"><li class="row-msg">Загрузка…</li></ul>
+          <footer class="card-foot">Обновлено <span id="crypto-updated">—</span></footer>
+        </article>
+
+        <article class="card data-card">
+          <header class="card-head">
+            <h2>Драгоценные металлы</h2>
+            <span class="chip">₽ за грамм</span>
+          </header>
+          <p class="card-note">Мировые котировки, пересчёт по курсу ЦБ</p>
+          <ul class="rows" id="metals-list"><li class="row-msg">Загрузка…</li></ul>
+          <footer class="card-foot">Обновлено <span id="metals-updated">—</span></footer>
+        </article>
+      </section>
+    </main>
+
+    <footer class="page-foot">
+      <p>Источники: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener">курсы ЦБ РФ</a> · <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · <a href="https://www.gold-api.com/" target="_blank" rel="noopener">gold-api.com</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+      <p>Данные обновляются автоматически каждые 2 минуты. Носят справочный характер и не являются инвестиционной рекомендацией.</p>
+    </footer>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
