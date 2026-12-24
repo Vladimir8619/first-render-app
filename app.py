@@ -534,11 +534,27 @@ def _load_weather(lat: float, lon: float):
     for loader in (_weather_open_meteo, _weather_metno, _weather_wttr):
         try:
             result = loader(lat, lon)
-            if result and result.get("temp") is not None:
-                return result
-            errors.append(f"{loader.__name__}: empty result")
         except Exception as exc:
             errors.append(f"{loader.__name__}: {exc}")
+            continue
+        if not result or result.get("temp") is None:
+            errors.append(f"{loader.__name__}: empty result")
+            continue
+        # Если источник беднее (met.no без «ощущается» и восхода/заката),
+        # дополняем недостающие поля из wttr.in, не меняя основной источник.
+        if loader is not _weather_wttr and any(
+            result.get(k) is None for k in ("feels", "sunrise", "sunset", "precip")
+        ):
+            try:
+                extra = _weather_wttr(lat, lon)
+                for k in ("feels", "sunrise", "sunset", "precip", "humidity", "wind"):
+                    if result.get(k) is None and extra.get(k) is not None:
+                        result[k] = extra[k]
+                if result.get("source") and extra.get("source"):
+                    result["source"] = f"{result['source']} + {extra['source']}"
+            except Exception:
+                pass
+        return result
     raise UpstreamError("; ".join(errors) or "weather unavailable")
 
 

@@ -10,6 +10,7 @@
     { id: 'samara',        city: 'Самара',                   country: 'Россия',       tz: 'Europe/Samara',         lat: 53.1959, lon: 50.1002,   group: 'Россия' },
     { id: 'yekaterinburg', city: 'Екатеринбург',             country: 'Россия',       tz: 'Asia/Yekaterinburg',    lat: 56.8389, lon: 60.6057,   group: 'Россия' },
     { id: 'omsk',          city: 'Омск',                     country: 'Россия',       tz: 'Asia/Omsk',             lat: 54.9885, lon: 73.3242,   group: 'Россия' },
+    { id: 'novosibirsk',   city: 'Новосибирск',              country: 'Россия',       tz: 'Asia/Novosibirsk',      lat: 55.0084, lon: 82.9357,   group: 'Россия' },
     { id: 'krasnoyarsk',   city: 'Красноярск',               country: 'Россия',       tz: 'Asia/Krasnoyarsk',      lat: 56.0153, lon: 92.8932,   group: 'Россия' },
     { id: 'irkutsk',       city: 'Иркутск',                  country: 'Россия',       tz: 'Asia/Irkutsk',          lat: 52.2870, lon: 104.3050,  group: 'Россия' },
     { id: 'yakutsk',       city: 'Якутск',                   country: 'Россия',       tz: 'Asia/Yakutsk',          lat: 62.0355, lon: 129.6755,  group: 'Россия' },
