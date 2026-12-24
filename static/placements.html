@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Первичные размещения — облигации, акции, БПИФ в ближайшем месяце</title>
+<meta name="description" content="Календарь первичных размещений на Мосбирже в ближайшем месяце: облигации, акции, БПИФ — даты размещения и сбора заявок, купон, объём, рейтинг, погашение, оферта и амортизация">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%2357c7f2' stroke-width='4'/%3E%3Cpath d='M32 18v15l10 6' fill='none' stroke='%2357c7f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+ --bg:#10201f;--panel:#172b2a;--raise:#203735;--line:#2b4543;--ink:#eef6f2;--mut:#9db5af;--faint:#6f8a84;--acc:#f3f7c4;--shadow:0 14px 40px rgba(0,0,0,.4);
+ --up:#ffb05c;--down:#6fd0c0;color-scheme:dark}
+:root[data-theme=light]{
+ --bg:#eef3ef;--panel:#fff;--raise:#f1f6f2;--line:#d8e2dc;--ink:#12302b;--mut:#557069;--faint:#83988f;--acc:#0c6b4f;--shadow:0 14px 40px rgba(20,50,40,.18);
+ --up:#c05a00;--down:#0b7d6d;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1560px;margin:auto;padding:22px clamp(14px,2.4vw,36px) 40px}
+header{display:flex;gap:16px 28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mut);max-width:72ch}
+.grow{flex:1;min-width:min(100%,380px)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{color:var(--mut);font-size:13px;margin-right:6px}
+.btn{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--panel);white-space:nowrap;text-decoration:none;display:inline-block;cursor:pointer}
+.btn:hover{border-color:var(--faint)}
+.tabs{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px;flex-wrap:wrap}
+.seg button{padding:6px 13px;border-radius:6px;font-size:14px;color:var(--mut);white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:620;box-shadow:inset 0 0 0 1px var(--line)}
+.seg .n{color:var(--faint);font-weight:500;margin-left:4px}
+.hint{color:var(--mut);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.tw{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;min-width:1400px;font-size:13.5px}
+table.tbl th{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--raise)}
+table.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl .l{text-align:left;white-space:normal}
+table.tbl th.l{text-align:left}
+table.tbl tbody tr:hover td{background:var(--raise)}
+table.tbl td.wrapcell{white-space:normal;min-width:200px;max-width:320px;color:var(--mut);line-height:1.35}
+td small{display:block;color:var(--mut);font-size:12px;line-height:1.3;margin-top:2px}
+td a{text-decoration:none}
+td a:hover b{text-decoration:underline}
+td b{font-weight:620}
+.dim{color:var(--faint)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--mut);margin-left:5px;vertical-align:1px;white-space:nowrap}
+.tag.acc{color:#0b1c18;background:var(--up);border-color:var(--up);font-weight:650}
+.tag.warn{color:var(--up);border-color:var(--up)}
+.rt{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--raise);border:1px solid var(--line);white-space:nowrap}
+.empty{padding:34px 24px;text-align:center;color:var(--mut);max-width:70ch;margin:0 auto}
+.empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:6px;font-weight:620}
+.empty a{color:var(--acc)}
+h2.sec{margin:26px 0 8px;font-size:16px;font-weight:620;color:var(--mut)}
+footer{margin-top:26px;color:var(--mut);font-size:13px;max-width:110ch}
+footer p{margin:0 0 6px}
+footer a{color:inherit}
+@media(max-width:620px){.wrap{padding-top:16px}.tools{gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="grow"><h1>Первичные размещения</h1>
+ <p>Что размещается на Мосбирже в ближайший месяц (2026-12-24 – 2027-01-23): облигации, акции и БПИФ — основные параметры выпусков.</p></div>
+ <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/stocks">Акции →</a><span class="status" id="status"></span><button class="btn" id="theme"></button></div>
+</header>
+<div class="tabs">
+ <div class="seg" id="tab" role="tablist" aria-label="Тип инструмента"></div>
+ <span class="hint" id="hint"></span>
+</div>
+<main id="app"></main>
+<footer>
+ <p id="src"></p>
+ <p>Данные носят справочный характер и не являются инвестиционной рекомендацией. Даты размещения и сбора заявок могут переноситься; параметры выпусков — по данным источников на момент сборки.</p>
+</footer>
+</div>
+<script>
+const SNAPSHOT={"asOf":"2026-12-24","builtAt":"24.12.2026 15:43 МСК","window":{"from":"2026-12-24","to":"2027-01-23"},"bondsUpdated":"2026-12-24","bonds":[{"issuer":"РЖД","name":"","bl":"РЖД","date":"2026-12-24","collect":"2026-12-17","coupon":"ΣКС + 2.3%","period":"30 дней","volume":"До 30 млрд","maturity":"2029-06-11","note":"","rating_bl":"AAA","ratings":[],"isin":null,"organizer":null,"qual":null,"level":null,"duration":null,"finId":null,"url":null,"placed":null,"status":"today"},{"issuer":"АО \"ФПК\"","name":"ФПК 002Р-02","bl":"ФПК","date":"2026-12-24","collect":"2026-12-17","coupon":"ΣКС + 2.3%","period":"30 дней","volume":"≤ 30 млрд","maturity":"2029-06-11","note":"","rating_bl":"AA+","ratings":["AA+ АКРА","AA+ НРА"],"isin":"RU000A10GXD1","organizer":"Альфа-Банк, ВТБ, Газпромбанк, Sber CIB, Совкомбанк","qual":false,"level":"2","duration":"2.50000","finId":3335,"url":"https://finolive.ru/placements/3335","placed":true,"status":"placed"},{"issuer":"ПАО \"ЛК \"Европлан\"","name":"ПАО ЛК Европлан 001P-12","bl":"Европлан ЛК","date":"2026-12-24","collect":"2026-12-21","coupon":"15.1%","period":"30 дней","volume":"≥ 10 млрд","maturity":"2029-05-06","note":"Амортизация 16.5% в дату 2-го купона, по 13.5% в даты 5-го и 8-го купонов, 12% в дату 11-го купона, по 9% в даты 14-го, 17-го и 20-го купонов, 7% в дату 23-го купона, 5.5% в дату 26-го купона, 5% в дату 29-го купона","rating_bl":"AA","ratings":["AA АКРА","AA Эксперт РА"],"isin":"RU000A10GXC3","organizer":"Альфа-Банк, Т-Банк","qual":false,"level":"1","duration":"2.40000","finId":3323,"url":"https://finolive.ru/placements/3323","placed":true,"status":"placed"},{"issuer":"Камчатский край","name":"","bl":"Камчатский край","date":"2026-12-24","collect":"2026-12-22","coupon":"КС + 2,5%","period":"30 дней","volume":"До 2 млрд","maturity":"2029-12-24","note":"1 купон – 46 дней, 2-36 купоны – 30 дней Амортизация по 50% в дату 23-го и 36-го купонов","rating_bl":"","ratings":[],"isin":null,"organizer":null,"qual":null,"level":null,"duration":null,"finId":null,"url":null,"placed":null,"status":"today"},{"issuer":"ООО «СФО РенФинанс»","name":"СФО РенФинанс 01 класс А","bl":"СФО РенФинанс","date":"2026-12-24","collect":"2026-12-22","coupon":"17%","period":"91 день","volume":"1.44 млрд","maturity":"2033-06-01","note":"Индикативная дюрация 2.47 года Амортизация ежеквартальная, предусмотрена ускоренная амортизация","rating_bl":"BBB-","ratings":[],"isin":"RU000A10GVN4","organizer":"Солид","qual":false,"level":"3","duration":"2.50000","finId":3339,"url":"https://finolive.ru/placements/3339","placed":true,"status":"placed"},{"issuer":"АО «Группа компаний «Медси»","name":"Группа компаний Медси 001P-05","bl":"Медси","date":"2026-12-25","collect":"2026-12-22","coupon":"ΣКС + 2%","period":"30 дней","volume":"4 млрд","maturity":"2028-12-08","note":"","rating_bl":"AA","ratings":["AA АКРА","AA Эксперт РА"],"isin":null,"organizer":"Альфа-Банк, Газпромбанк, МТС Банк, Синара, Совкомбанк","qual":false,"level":"2","duration":"2.00000","finId":3351,"url":"https://finolive.ru/placements/3351","placed":false,"status":"upcoming"},{"issuer":"Башкирия","name":"","bl":"Башкирия","date":"2026-12-25","collect":"2026-12-23","coupon":"КС + 2%","period":"30 дней","volume":"до 5 млрд","maturity":"2029-12-15","note":"1-й купон - 42 дня, далее - 30 дней","rating_bl":"","ratings":[],"isin":null,"organizer":null,"qual":null,"level":null,"duration":null,"finId":null,"url":null,"placed":null,"status":"upcoming"},{"issuer":"ООО «ЭкономЛизинг»","name":"ЭкономЛизинг 002Р-05","bl":"ЭкономЛизинг","date":"2026-12-25","collect":"2026-12-25","coupon":"24%","period":"91 день","volume":"100 млн","maturity":"2029-06-22","note":"Оферта через 1 год Амортизация по 10% с первого купона","rating_bl":"BBB-","ratings":["BBB- Эксперт РА"],"isin":null,"organizer":null,"qual":false,"level":"3","duration":"1.00000","finId":3309,"url":"https://finolive.ru/placements/3309","placed":false,"status":"upcoming"},{"issuer":"ООО \"ЗООПТ\"","name":"ЗООПТ 001Р-01","bl":"ЗООПТ","date":"2026-12-29","collect":"2026-12-24","coupon":"24%","period":"30 дней","volume":"300 млн","maturity":"2029-12-08","note":"Кол-опцион через 1.5 года (16.06.2028)","rating_bl":"BB+","ratings":["BB+ АКРА"],"isin":null,"organizer":"Газпромбанк, Ozon Банк, Диалот","qual":false,"level":"3","duration":"1.50000","finId":3325,"url":"https://finolive.ru/placements/3325","placed":false,"status":"upcoming"}],"stocks":{"planned":[],"inProgress":[],"recent":[{"issuer":"ПАО «Инкаб Холдинг»","ticker":"INCB","date":"2026-06-24","sector":"Производство волоконно-оптических кабелей ","level":"3","ptype":"Cash-in","price":"100","cap":"10 040","offer":"2 038","share":"20,31"},{"issuer":"ПАО \"B2B-РТС\"","ticker":"BTBR","date":"2026-04-17","sector":"Технологии и телеком","level":"2","ptype":"Cash-out","price":"118","cap":"21 000","offer":"2 430","share":"11,5"},{"issuer":"ПАО «ГК «БАЗИС»","ticker":"BAZA","date":"2025-12-10","sector":"Технологии и телеком","level":"2","ptype":"Cash-out","price":"109","cap":"18 000","offer":"3 000","share":"16,7*"},{"issuer":"ПАО «ДОМ.РФ»","ticker":"DOMRF","date":"2025-11-20","sector":"Финансовые услуги","level":"1","ptype":"Cash-in","price":"1 750","cap":"314 805","offer":"31 686","share":"10,1*"},{"issuer":"ПАО \"ГЛОРАКС\"","ticker":"GLRX","date":"2025-10-31","sector":"Девелопмент","level":"2","ptype":"Cash-in","price":"64","cap":"18 100","offer":"2 100","share":"11,6*"}],"ok":true},"bpif":[],"sources":{"bondsLab":"https://bonds-lab.ru/placements","finolive":"https://finolive.ru/bonds","moexIpo":"https://www.moex.com/ru/ipo/calendar","moexFunds":"https://www.moex.com/ru/funds"}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem('placements.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('placements.'+k,JSON.stringify(v))}catch{}}};
+const D=SNAPSHOT;
+const isoRu=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?m[3]+'.'+m[2]+'.'+m[1]:(s||'—')};
+const BONDS=D.bonds||[];
+const STOCKS=[...((D.stocks&&D.stocks.inProgress)||[]),...((D.stocks&&D.stocks.planned)||[])].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+const BPIF=D.bpif||[];
+const TABS=[['bonds','Облигации',BONDS.length],['stocks','Акции',STOCKS.length],['bpif','БПИФ',BPIF.length]];
+let tab=store.get('tab'); if(!TABS.some(t=>t[0]===tab))tab='bonds';
+
+function statusTag(b){
+ if(b.status==='today')return '<span class="tag acc">сегодня</span>';
+ if(b.status==='placed')return '<span class="tag">размещён</span>';
+ return '';
+}
+function bondRows(){
+ if(!BONDS.length)return '';
+ return BONDS.map(b=>{
+  const rt=(b.ratings&&b.ratings.length)?b.ratings.map(r=>`<span class="rt">${esc(r)}</span>`).join(' '):(b.rating_bl?`<span class="rt">${esc(b.rating_bl)}</span>`:'<span class="dim">—</span>');
+  const title=`<b>${esc(b.issuer)}</b>`+(b.name?`<small>${esc(b.name)}</small>`:'');
+  const nm=b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener">${title}</a>`:title;
+  const extra=(b.qual===true?'<span class="tag warn">только квал</span>':'')+(b.level?`<span class="tag">листинг ${esc(b.level)}</span>`:'');
+  return `<tr>
+   <td class="l">${nm}${extra}</td>
+   <td>${isoRu(b.date)}${statusTag(b)}</td>
+   <td>${b.collect?isoRu(b.collect):'<span class="dim">—</span>'}</td>
+   <td class="l">${rt}</td>
+   <td>${esc(b.coupon||'—')}${b.period?`<small>${esc(b.period)}</small>`:''}</td>
+   <td>${esc(b.volume||'—')}</td>
+   <td>${isoRu(b.maturity)}</td>
+   <td class="wrapcell">${esc(b.note||'—')}</td>
+   <td>${b.isin?esc(b.isin):'<span class="dim">—</span>'}</td>
+   <td class="wrapcell">${esc(b.organizer||'—')}</td>
+  </tr>`;
+ }).join('');
+}
+function renderBonds(){
+ const rows=bondRows();
+ const today=BONDS.filter(b=>b.status==='today').length, up=BONDS.filter(b=>b.status==='upcoming').length;
+ $('hint').textContent=BONDS.length?`В окне ${BONDS.length}: предстоят ${up}${today?', сегодня '+today:''}`:'';
+ return `<div class="card"><div class="tw"><table class="tbl">
+  <thead><tr><th class="l">Выпуск</th><th>Размещение</th><th>Сбор до</th><th class="l">Рейтинг</th><th>Купон</th><th>Объём</th><th>Погашение</th><th class="l">Оферта / амортизация</th><th>ISIN</th><th class="l">Организатор</th></tr></thead>
+  <tbody>${rows||`<tr><td colspan="10" class="empty">В ближайший месяц размещений облигаций не найдено.</td></tr>`}</tbody>
+ </table></div></div>`;
+}
+function renderStocks(){
+ let html='';
+ if(STOCKS.length){
+  html+=`<div class="card"><div class="tw"><table class="tbl">
+   <thead><tr><th>Дата торгов</th><th class="l">Эмитент</th><th>Тикер</th><th>Сектор</th><th>Листинг</th><th>Тип</th><th>Цена, ₽</th><th>Капитализация, млн ₽</th><th>Размер предложения</th><th>Доля, %</th></tr></thead>
+   <tbody>${STOCKS.map(s=>`<tr>
+    <td>${isoRu(s.date)}</td><td class="l"><b>${esc(s.issuer)}</b>${s.collectStart?`<small>сбор ${isoRu(s.collectStart)} – ${isoRu(s.collectEnd)}</small>`:''}</td>
+    <td>${esc(s.ticker||'—')}</td><td class="l">${esc(s.sector||'—')}</td><td>${esc(s.level||'—')}</td><td>${esc(s.ptype||'—')}</td>
+    <td>${esc(s.price||'—')}</td><td>${esc(s.cap||'—')}</td><td>${esc(s.offer||'—')}</td><td>${esc(s.share||'—')}</td></tr>`).join('')}</tbody>
+  </table></div></div>`;
+ }else{
+  html+=`<div class="card"><div class="empty"><b>В ближайший месяц IPO и SPO не анонсированы</b>По календарю Московской биржи на ${isoRu(D.window&&D.window.to)} запланированных и проводимых размещений акций нет. Сделки появляются в календаре после официального анонса эмитента — <a href="${esc(D.sources.moexIpo)}" target="_blank" rel="noopener">Календарь IPO на moex.com</a>.</div></div>`;
+ }
+ const rec=(D.stocks&&D.stocks.recent)||[];
+ if(rec.length){
+  html+=`<h2 class="sec">Недавно завершённые IPO — для справки</h2><div class="card"><div class="tw"><table class="tbl">
+   <thead><tr><th>Дата торгов</th><th class="l">Эмитент</th><th>Тикер</th><th>Сектор</th><th>Листинг</th><th>Тип</th><th>Цена, ₽</th><th>Капитализация, млн ₽</th><th>Объём, млн ₽</th><th>Доля, %</th></tr></thead>
+   <tbody>${rec.map(s=>`<tr><td>${isoRu(s.date)}</td><td class="l"><b>${esc(s.issuer)}</b></td><td>${esc(s.ticker||'—')}</td><td class="l">${esc(s.sector||'—')}</td><td>${esc(s.level||'—')}</td><td>${esc(s.ptype||'—')}</td><td>${esc(s.price||'—')}</td><td>${esc(s.cap||'—')}</td><td>${esc(s.offer||'—')}</td><td>${esc(s.share||'—')}</td></tr>`).join('')}</tbody>
+  </table></div></div>`;
+ }
+ return html;
+}
+function renderBpif(){
+ if(BPIF.length){
+  return `<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Дата</th><th class="l">Фонд</th><th class="l">УК</th><th>Тикер</th><th>Объём</th></tr></thead><tbody>${BPIF.map(f=>`<tr><td>${isoRu(f.date)}</td><td class="l">${esc(f.name||'')}</td><td class="l">${esc(f.uk||'—')}</td><td>${esc(f.ticker||'—')}</td><td>${esc(f.volume||'—')}</td></tr>`).join('')}</tbody></table></div></div>`;
+ }
+ return `<div class="card"><div class="empty"><b>Объявленных первичных размещений БПИФ на ближайший месяц нет</b>Мосбиржа не ведёт отдельного публичного календаря IPO биржевых фондов: о запусках БПИФ управляющие компании сообщают в новостях, а параметры фондов появляются на сайте биржи после начала торгов. Список фондов — <a href="${esc(D.sources.moexFunds)}" target="_blank" rel="noopener">Паевые инвестиционные фонды на moex.com</a>.</div></div>`;
+}
+function render(){
+ $('tab').innerHTML=TABS.map(([k,t,n])=>`<button role="tab" aria-pressed="${k===tab}" data-v="${k}">${t}<span class="n">${n}</span></button>`).join('');
+ $('app').innerHTML=tab==='bonds'?renderBonds():tab==='stocks'?renderStocks():renderBpif();
+ if(tab!=='bonds')$('hint').textContent='';
+ $('status').textContent='Данные: '+D.builtAt;
+ const s=D.sources||{};
+ $('src').innerHTML='Источники: <a href="'+esc(s.bondsLab)+'" target="_blank" rel="noopener">Bonds-Lab</a> и <a href="'+esc(s.finolive)+'" target="_blank" rel="noopener">Finolive</a> — облигации; <a href="'+esc(s.moexIpo)+'" target="_blank" rel="noopener">календарь IPO Московской биржи</a> — акции; <a href="'+esc(s.moexFunds)+'" target="_blank" rel="noopener">Мосбиржа, фонды</a> — БПИФ. Окно: '+isoRu(D.window&&D.window.from)+' – '+isoRu(D.window&&D.window.to)+'.';
+}
+$('tab').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;tab=b.dataset.v;store.set('tab',tab);render();};
+function setTheme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'Светлая тема':'Тёмная тема';store.set('theme',t)}
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+setTheme(store.get('theme')==='light'?'light':'dark');
+render();
+</script>
+</body>
+</html>

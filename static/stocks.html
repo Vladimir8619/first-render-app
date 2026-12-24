@@ -131,9 +131,10 @@ footer a{color:inherit}
  .wrap{padding-top:16px}.filters{gap:12px 14px}.chart{padding:12px 10px 8px}
  .colname{font-size:12.5px}.medt{font-size:11.5px}.ax{font-size:11px}.coln{font-size:11px}
  .f.s,.f.s input{width:100%}
- .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:720px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
+ .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:900px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
 }
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
+.ofp{color:var(--up);font-weight:600}.ofc{color:var(--down);font-weight:600}
 /* --- акции: таблица шире --- */
 table.t{min-width:1180px}
 @media(max-width:620px){table.t{min-width:1020px}}
@@ -144,7 +145,7 @@ table.t{min-width:1180px}
 <header>
  <div class="grow"><h1>Кто растёт быстрее своего сектора</h1>
  <p>Акции Мосбиржи. Рост цены каждой бумаги за выбранный период стоит рядом с похожими по сектору и капитализации.</p></div>
- <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh">Обновить</button><button class="btn" id="theme"></button></div>
+ <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/placements">Размещения →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh">Обновить</button><button class="btn" id="theme"></button></div>
 </header>
 <section class="filters" aria-label="Фильтры">
  <div class="f"><span>Сектор <button class="link" data-set="*">все</button></span><div class="chips" id="chips"></div></div>
