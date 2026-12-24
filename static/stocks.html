@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Акции Мосбиржи — кто растёт быстрее своего сектора</title>
+<meta name="description" content="Акции Мосбиржи: рост цены каждой бумаги рядом с похожими по сектору и капитализации; ОФЗ, облигации, поиск по названию и тикеру">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%2357c7f2' stroke-width='4'/%3E%3Cpath d='M32 18v15l10 6' fill='none' stroke='%2357c7f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+ --bg:#10201f;--panel:#172b2a;--raise:#203735;--line:#2b4543;--ink:#eef6f2;--mut:#9db5af;--faint:#6f8a84;--acc:#f3f7c4;--rim:rgba(6,18,17,.55);--shadow:0 14px 40px rgba(0,0,0,.4);
+ --oil:#ff9838;--fin:#13d977;--tel:#57c7f2;--con:#d6e83a;--chm:#b07cff;--met:#ff6544;--el:#ffc83a;--trn:#7fe04a;--inn:#ee3b6c;--oth:#8fa3b4;--OFZ:#57c7f2;--AAA:#13d977;--AA:#7fe04a;--A:#d6e83a;--BBB:#ffc83a;--BB:#ff9838;--B:#ff6544;--CCC:#ee3b6c;--D:#a8326a;--NR:#8fa3b4;--up:#ffb05c;--down:#6fd0c0;
+ color-scheme:dark}
+:root[data-theme=light]{
+ --bg:#eef3ef;--panel:#fff;--raise:#f1f6f2;--line:#d8e2dc;--ink:#12302b;--mut:#557069;--faint:#83988f;--acc:#0c6b4f;--rim:rgba(20,50,40,.42);--shadow:0 14px 40px rgba(20,50,40,.18);
+ --oil:#e07a1f;--fin:#00b85c;--tel:#1f8fb8;--con:#a3c40f;--chm:#7d4fd0;--met:#e2542f;--el:#d99a00;--trn:#4aa81e;--inn:#d41a50;--oth:#8a99ab;--OFZ:#0b6f95;--AAA:#00b85c;--AA:#6fd43c;--A:#d2e52e;--BBB:#ffc21a;--BB:#ff8f1f;--B:#f9532d;--CCC:#d41a50;--D:#74103c;--NR:#a0adbb;--up:#c05a00;--down:#0b7d6d;
+ color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1560px;margin:auto;padding:22px clamp(14px,2.4vw,36px) 40px}
+header{display:flex;gap:16px 28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mut);max-width:66ch}
+.grow{flex:1;min-width:min(100%,380px)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{color:var(--mut);font-size:13px;margin-right:6px}
+.status b{font-weight:600;color:var(--ink)}
+.btn{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--panel);white-space:nowrap}a.btn{text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--faint)}
+.filters{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.f>span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border-radius:7px;padding:6px 10px;font-weight:650;font-size:13.5px;border:1px solid var(--line);color:var(--mut);background:transparent}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0b1c18}
+.chip.lt[aria-pressed=true]{color:#fff}
+.chip:hover{border-color:var(--c)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.seg button{padding:5px 11px;border-radius:6px;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:620;box-shadow:inset 0 0 0 1px var(--line)}
+input[type=search],select{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 10px;font-size:13.5px;height:36px}
+input[type=search]{width:190px}.link+.link{margin-left:7px}
+.link{color:var(--acc);font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.chart{padding:14px 16px 10px}
+.chead{display:flex;gap:10px 16px;align-items:flex-start;flex-wrap:wrap}
+.chead h2,.side h2,.lhead h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+.chead p{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
+#plot{position:relative;margin-top:6px;touch-action:pan-y}
+svg{display:block;width:100%;overflow:visible}
+.dot{stroke:var(--rim);stroke-width:1;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .25s;pointer-events:none}
+.quick .dot{transition:opacity .2s}
+.grid{stroke:var(--line);stroke-width:1}
+.ax{fill:var(--faint);font-size:12px}
+.colname{font-size:15px;font-weight:700}
+.coln{fill:var(--mut);font-size:12px}
+.med{stroke-width:2.5;stroke-linecap:round}
+.medt{font-size:12.5px;font-weight:680;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.lab{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.ring{fill:none;stroke:var(--ink);stroke-width:2.2;pointer-events:none}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:9px 12px;box-shadow:var(--shadow);font-size:13px;width:max-content;max-width:270px}
+.tip b{font-size:14px}.tip div{color:var(--mut)}
+.badge{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12.5px;font-weight:700;background:var(--c);color:#0b1c18;line-height:1.5}
+.badge.lt{color:#fff}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mut);gap:8px}
+.side{position:sticky;top:14px;padding:16px 18px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+.side p{margin:6px 0 0;color:var(--mut);font-size:13.5px}
+.rt{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+.rt th{font-weight:500;color:var(--faint);font-size:12px;text-align:right;padding:0 0 5px}
+.rt td{padding:6px 0;border-top:1px solid var(--line);text-align:right}
+.rt :is(td,th):first-child{text-align:left}
+.rt tr[data-c]{cursor:pointer}.rt tr[data-c]:hover td{background:var(--raise)}
+.rt td:nth-child(4){width:92px;padding-left:12px}
+.rng{position:relative;height:6px;border-radius:3px;background:var(--raise)}
+.rng i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.sh{display:flex;align-items:flex-start;gap:8px}
+.sh h2{font-size:21px;overflow-wrap:anywhere}
+.x,.star{font-size:20px;line-height:1;width:30px;height:30px;text-align:center;border-radius:7px;color:var(--mut);flex:none}
+.x:hover,.star:hover{background:var(--raise);color:var(--ink)}
+.star[aria-pressed=true]{color:var(--BBB)}
+.big{display:flex;gap:22px;margin:14px 0 2px;align-items:flex-end}
+.big div{font-size:12.5px;color:var(--mut)}
+.big strong{display:block;font-size:32px;line-height:1.1;letter-spacing:-.03em;color:var(--ink);font-weight:660}
+.big .up strong{color:var(--up)}.big .down strong{color:var(--down)}
+.strip{margin:12px 0 0}
+.strip text{font-size:11.5px;fill:var(--mut)}
+.notes{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
+.notes li{padding:8px 10px;background:var(--raise);border-radius:8px;margin-top:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0 0;font-size:13.5px}
+dt{color:var(--mut)}dd{margin:0;text-align:right}
+.side h3{font-size:14.5px;margin:18px 0 2px;font-weight:650}
+.alt{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;width:100%;padding:7px 4px;border-top:1px solid var(--line);font-size:13.5px}
+.alt:hover{background:var(--raise)}
+.alt small{color:var(--mut);display:block;font-size:12px}
+.alt b{text-align:right}.alt .badge{justify-self:start}
+.list{margin-top:16px;overflow:hidden}
+.lhead{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.lhead p{margin:0;color:var(--mut);font-size:13.5px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+.t th{font-size:12.5px;font-weight:550;color:var(--mut);text-align:right;padding:0;border-block:1px solid var(--line);background:var(--raise)}
+.t th button{padding:8px 10px;width:100%;text-align:inherit;white-space:nowrap}
+.t th[aria-sort] button{color:var(--ink);font-weight:650}
+.t th[aria-sort=descending] button:after{content:" ↓"}.t th[aria-sort=ascending] button:after{content:" ↑"}
+.t td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.t :is(th,td):nth-child(-n+3){text-align:left}
+.t td:first-child{padding:0 0 0 8px;width:38px}
+.t tbody tr{cursor:pointer}.t tbody tr:hover td{background:var(--raise)}
+.t tr.on td{background:var(--raise);box-shadow:inset 0 1px var(--acc),inset 0 -1px var(--acc)}
+.nm{font-weight:600}
+.pb{display:grid;grid-template-columns:62px 62px;gap:8px;align-items:center;justify-content:end}
+.pb span{position:relative;height:8px;background:linear-gradient(var(--faint),var(--faint)) center/1px 100% no-repeat}
+.pb i{position:absolute;top:1px;height:6px;border-radius:2px}
+.up{color:var(--up)}.down{color:var(--down)}.pb .up i{background:var(--up);left:50%}.pb .down i{background:var(--down);right:50%}
+.dim{color:var(--faint)}
+.more{display:block;margin:12px auto}
+footer{margin-top:18px;color:var(--mut);font-size:13px;max-width:110ch}
+footer p{margin:0 0 6px}
+footer a{color:inherit}
+@media(max-width:1060px){
+ .main{grid-template-columns:minmax(0,1fr)}
+ .side{position:static;max-height:none}
+ .side.open{position:fixed;inset:auto 0 0 0;z-index:20;max-height:64vh;border-radius:16px 16px 0 0;box-shadow:var(--shadow);overscroll-behavior:contain}
+ body.sheet{padding-bottom:64vh}
+}
+@media(max-width:620px){
+ .wrap{padding-top:16px}.filters{gap:12px 14px}.chart{padding:12px 10px 8px}
+ .colname{font-size:12.5px}.medt{font-size:11.5px}.ax{font-size:11px}.coln{font-size:11px}
+ .f.s,.f.s input{width:100%}
+ .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:720px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
+}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="grow"><h1>Кто растёт быстрее своего сектора</h1>
+ <p>Акции Мосбиржи. Рост цены каждой бумаги за выбранный период стоит рядом с похожими по сектору и капитализации.</p></div>
+ <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh">Обновить</button><button class="btn" id="theme"></button></div>
+</header>
+<section class="filters" aria-label="Фильтры">
+ <div class="f"><span>Сектор <button class="link" data-set="*">все</button></span><div class="chips" id="chips"></div></div>
+ <div class="f"><span>Период</span><div class="seg" id="per"></div></div>
+ <div class="f"><span>Капитализация</span><div class="seg" id="size"></div></div>
+ <div class="f"><span>Средний оборот в день</span><select id="liq" aria-label="Средний оборот в день"><option value="0">любой</option><option value="1e6">от 1 млн ₽</option><option value="1e7">от 10 млн ₽</option><option value="1e8">от 100 млн ₽</option></select></div>
+ <div class="f s"><span>Поиск</span><input type="search" id="q" placeholder="Название, тикер или ISIN" aria-label="Поиск по названию, тикеру или ISIN"></div>
+</section>
+<div class="main">
+ <div>
+  <section class="panel chart">
+   <div class="chead"><div class="grow"><h2 id="ctitle"></h2><p id="csub"></p></div><div class="seg" id="view"></div></div>
+   <div id="plot"><svg id="svg" role="img"><g id="back"></g><g id="dots"></g><g id="front"></g></svg><div class="tip" id="tip" hidden></div><div class="empty" id="empty" hidden><span>Под эти условия не подходит ни одна акция.</span><button class="link" id="reset">Сбросить фильтры</button></div></div>
+  </section>
+  <section class="panel list">
+   <div class="lhead"><div class="seg" id="tab"></div><p id="lsum" class="grow"></p><button class="btn" id="csv">Скачать CSV</button></div>
+   <div class="tw"><table class="t"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+   <button class="btn more" id="more"></button>
+  </section>
+ </div>
+ <aside class="panel side" id="side" aria-live="polite"></aside>
+</div>
+<footer>
+ <p><b>Как считается «к похожим».</b> Берём 15 ближайших по капитализации акций того же сектора с оборотом от 1 млн ₽ в день и находим их медианный рост за выбранный период. Разница с ним и есть отклонение. Для бумаг вне отраслевых индексов («Прочие») и там, где похожих меньше восьми, отклонение не считается. Сектора — по отраслевым индексам Мосбиржи (MOEXOG, MOEXFN, MOEXTL, MOEXCN, MOEXCH, MOEXMM, MOEXEU, MOEXTN, MOEXINN).</p>
+ <p>«Рост» — изменение цены закрытия за период, без дивидендов. Высокий рост — не гарантия, а повод разобраться. Страница показывает данные и не является инвестиционной рекомендацией.</p>
+ <p>Данные: <a href="https://iss.moex.com/" target="_blank" rel="noopener">MOEX ISS</a> (режим TQBR: цены, капитализация, обороты; история цен за 12 месяцев). Снимок от 23.12.2026; живые котировки подгружаются при открытии.</p>
+</footer>
+</div>
+<script>
+(()=>{'use strict';
+const SNAPSHOT={"generatedAt":"2026-12-24T14:02:57+03:00","asOf":"2026-12-23","sourceTime":"18:50:00","stocks":[{"s":"GAZP","i":"RU0007661625","n":"ГАЗПРОМ ао","nm":"\"Газпром\" (ПАО) ао","c":"oil","p":92.37,"chg":0.99,"b1":107.35,"b3":102.6,"b6":98.02,"b12":125.32,"vol":32.6,"hi":137.49,"lo":78.38,"liq":7481040235,"cap":2174412159865,"lvl":1,"t":"1"},{"s":"LKOH","i":"RU0009024277","n":"ЛУКОЙЛ","nm":"НК ЛУКОЙЛ (ПАО) - ао","c":"oil","p":5264.0,"chg":-0.48,"b1":5858.0,"b3":5434.5,"b6":4109.0,"b12":5744.5,"vol":34.7,"hi":6341.5,"lo":3998.5,"liq":6526209250,"cap":3630963025761,"lvl":1,"t":"1"},{"s":"SBER","i":"RU0009029540","n":"Сбербанк","nm":"Сбербанк России ПАО ао","c":"fin","p":278.32,"chg":2.53,"b1":289.66,"b3":280.74,"b6":301.92,"b12":300.65,"vol":17.5,"hi":327.39,"lo":260.99,"liq":6020144537,"cap":5972029164200,"lvl":1,"t":"1"},{"s":"T","i":"RU000A107UL4","n":"Т-Техно ао","nm":"Т-Технологии МКПАО ао","c":"fin","p":271.86,"chg":1.55,"b1":280.32,"b3":260.34,"b6":268.32,"b12":3176.4,"vol":230.0,"hi":3528.8,"lo":223.5,"liq":3683480097,"cap":727775839461,"lvl":1,"t":"1"},{"s":"VKCO","i":"RU000A106YF0","n":"iМКПАО ВК","nm":"Международная компания ПАО ВК","c":"inn","p":228.2,"chg":1.15,"b1":215.3,"b3":113.9,"b6":195.85,"b12":291.0,"vol":60.5,"hi":323.9,"lo":110.3,"liq":3512171730,"cap":130708088667,"lvl":1,"t":"1"},{"s":"YDEX","i":"RU000A107T19","n":"ЯНДЕКС","nm":"МКПАО ЯНДЕКС","c":"oth","p":3217.0,"chg":3.62,"b1":3282.0,"b3":3774.5,"b6":3534.0,"b12":4439.5,"vol":30.1,"hi":4874.5,"lo":2985.5,"liq":3411230673,"cap":1277246980222,"lvl":1,"t":"1"},{"s":"VTBR","i":"RU000A0JP5V6","n":"ВТБ ао","nm":"ао ПАО Банк ВТБ","c":"fin","p":52.435,"chg":1.85,"b1":56.37,"b3":51.78,"b6":71.455,"b12":71.88,"vol":33.2,"hi":98.1,"lo":50.08,"liq":3035273704,"cap":676316100053,"lvl":1,"t":"1"},{"s":"PLZL","i":"RU000A0JNAA8","n":"Полюс","nm":"Полюс ПАО ао","c":"met","p":801.6,"chg":2.51,"b1":1040.2,"b3":945.2,"b6":1917.0,"b12":2328.0,"vol":55.7,"hi":2738.0,"lo":766.8,"liq":2821427279,"cap":1092637282803,"lvl":1,"t":"1"},{"s":"SMLT","i":"RU000A0ZZG02","n":"Самолет ао","nm":"ГК Самолет ао","c":"oth","p":199.2,"chg":-4.37,"b1":289.1,"b3":255.6,"b6":291.0,"b12":986.5,"vol":78.3,"hi":1008.0,"lo":199.0,"liq":2728834281,"cap":12032606553,"lvl":1,"t":"1"},{"s":"NVTK","i":"RU000A0DKVS5","n":"Новатэк ао","nm":"ПАО \"НОВАТЭК\" ао","c":"oil","p":914.4,"chg":1.44,"b1":1031.9,"b3":1080.6,"b6":912.9,"b12":1165.0,"vol":35.9,"hi":1428.8,"lo":873.6,"liq":2718697311,"cap":2763645721200,"lvl":1,"t":"1"},{"s":"OZON","i":"RU000A10CW95","n":"Озон","nm":"МКПАО Озон","c":"oth","p":3376.5,"chg":2.94,"b1":3614.5,"b3":2940.0,"b6":3456.0,"b12":4178.5,"vol":45.7,"hi":4818.0,"lo":2189.0,"liq":2625445571,"cap":728881452744,"lvl":1,"t":"1"},{"s":"ROSN","i":"RU000A0J2Q06","n":"Роснефть","nm":"ПАО НК Роснефть","c":"oil","p":313.7,"chg":1.39,"b1":328.65,"b3":366.9,"b6":306.25,"b12":404.95,"vol":36.6,"hi":512.9,"lo":293.0,"liq":2021097878,"cap":3311400658922,"lvl":1,"t":"1"},{"s":"GMKN","i":"RU0007288411","n":"ГМКНорНик","nm":"ГМК \"Нор.Никель\" ПАО ао","c":"met","p":100.16,"chg":0.6,"b1":112.36,"b3":127.52,"b6":122.48,"b12":148.08,"vol":35.2,"hi":170.52,"lo":96.54,"liq":1738491118,"cap":1547283304434,"lvl":1,"t":"1"},{"s":"CNRU","i":"RU000A10ANA1","n":"iЦиан","nm":"МКПАО \"Циан\"","c":"inn","p":850.0,"chg":0.66,"b1":903.0,"b3":646.6,"b6":508.6,"b12":599.8,"vol":37.4,"hi":925.2,"lo":471.8,"liq":1707460040,"cap":65988848304,"lvl":1,"t":"1"},{"s":"X5","i":"RU000A108X38","n":"КЦ ИКС 5","nm":"Корпоративный центр ИКС 5","c":"con","p":1943.0,"chg":1.15,"b1":2336.5,"b3":1845.5,"b6":2178.0,"b12":2966.5,"vol":30.6,"hi":3027.5,"lo":1739.0,"liq":1580196296,"cap":521284127804,"lvl":1,"t":"1"},{"s":"TATN","i":"RU0009033591","n":"Татнфт 3ао","nm":"ПАО \"Татнефть\" ао","c":"oil","p":552.3,"chg":0.42,"b1":554.5,"b3":638.5,"b6":466.6,"b12":576.5,"vol":37.7,"hi":682.5,"lo":413.0,"liq":1327306570,"cap":1208737600360,"lvl":1,"t":"1"},{"s":"MGNT","i":"RU000A0JKQU8","n":"Магнит ао","nm":"\"Магнит\" ПАО ао","c":"con","p":1478.5,"chg":1.13,"b1":1815.0,"b3":1636.0,"b6":1891.5,"b12":3076.5,"vol":39.2,"hi":3369.0,"lo":1462.0,"liq":1045842390,"cap":149911603205,"lvl":3,"t":"1"},{"s":"ALRS","i":"RU0007252813","n":"АЛРОСА ао","nm":"АЛРОСА ПАО ао","c":"met","p":19.24,"chg":1.26,"b1":22.22,"b3":19.99,"b6":21.94,"b12":42.13,"vol":46.8,"hi":43.0,"lo":16.0,"liq":913738158,"cap":143322231160,"lvl":1,"t":"1"},{"s":"MAGN","i":"RU0009084396","n":"ММК","nm":"\"Магнитогорск.мет.комб\" ПАО ао","c":"met","p":18.64,"chg":3.04,"b1":21.09,"b3":22.21,"b6":18.65,"b12":28.28,"vol":40.8,"hi":32.88,"lo":15.6,"liq":823646684,"cap":207227949850,"lvl":1,"t":"1"},{"s":"SNGSP","i":"RU0009029524","n":"Сургнфгз-п","nm":"Сургутнефтегаз ПАО ап","c":"oil","p":42.04,"chg":0.86,"b1":41.065,"b3":40.81,"b6":38.175,"b12":40.75,"vol":25.3,"hi":49.34,"lo":35.47,"liq":814817371,"cap":321943526223,"lvl":2,"t":"2"},{"s":"AFLT","i":"RU0009062285","n":"Аэрофлот","nm":"Аэрофлот-росс.авиалин(ПАО)ао","c":"trn","p":31.64,"chg":0.8,"b1":35.43,"b3":33.01,"b6":39.82,"b12":58.1,"vol":36.1,"hi":58.85,"lo":28.96,"liq":758553844,"cap":126310251501,"lvl":1,"t":"1"},{"s":"CHMF","i":"RU0009046510","n":"СевСт-ао","nm":"Северсталь (ПАО)ао","c":"met","p":562.2,"chg":4.27,"b1":630.4,"b3":658.2,"b6":587.4,"b12":973.2,"vol":36.0,"hi":1012.0,"lo":510.0,"liq":752510630,"cap":464766312568,"lvl":1,"t":"1"},{"s":"AFKS","i":"RU000A0DQZE3","n":"Система ао","nm":"АФК \"Система\" ПАО ао","c":"oth","p":6.654,"chg":0.96,"b1":7.958,"b3":7.487,"b6":11.939,"b12":13.3,"vol":43.9,"hi":14.17,"lo":6.56,"liq":749789740,"cap":64606750000,"lvl":1,"t":"1"},{"s":"POSI","i":"RU000A103X66","n":"iПозитив","nm":"Группа Позитив ао","c":"inn","p":1245.0,"chg":2.84,"b1":1299.2,"b3":1053.0,"b6":713.2,"b12":1002.4,"vol":41.1,"hi":1375.8,"lo":708.0,"liq":736854815,"cap":90569965200,"lvl":1,"t":"1"},{"s":"TRNFP","i":"RU0009091573","n":"Транснф ап","nm":"Транснефть ПАО акц.пр.","c":"oil","p":954.8,"chg":0.67,"b1":1046.8,"b3":1026.6,"b6":1290.8,"b12":1338.6,"vol":23.4,"hi":1447.8,"lo":948.4,"liq":724453139,"cap":146904590000,"lvl":1,"t":"2"},{"s":"SVCB","i":"RU000A0ZZAC4","n":"Совкомбанк","nm":"Совкомбанк ао","c":"fin","p":10.125,"chg":1.0,"b1":10.975,"b3":9.675,"b6":10.855,"b12":12.6,"vol":28.0,"hi":14.11,"lo":8.99,"liq":627495158,"cap":228652304530,"lvl":1,"t":"1"},{"s":"RUAL","i":"RU000A1025V3","n":"РУСАЛ ао","nm":"РУСАЛ ОК МКПАО ао","c":"met","p":20.05,"chg":0.55,"b1":22.455,"b3":24.87,"b6":28.235,"b12":33.0,"vol":42.4,"hi":44.96,"lo":19.38,"liq":618755887,"cap":312900141083,"lvl":1,"t":"1"},{"s":"NLMK","i":"RU0009046452","n":"НЛМК ао","nm":"ПАО \"НЛМК\" ао","c":"met","p":60.72,"chg":2.99,"b1":68.86,"b3":72.62,"b6":63.14,"b12":105.22,"vol":34.8,"hi":114.98,"lo":57.0,"liq":605640884,"cap":360312821669,"lvl":1,"t":"1"},{"s":"MOEX","i":"RU000A0JR4A1","n":"МосБиржа","nm":"ПАО Московская Биржа","c":"fin","p":162.31,"chg":2.15,"b1":160.08,"b3":150.57,"b6":160.99,"b12":176.58,"vol":25.6,"hi":187.49,"lo":134.05,"liq":601762431,"cap":368094115759,"lvl":1,"t":"1"},{"s":"PHOR","i":"RU000A0JRKT8","n":"ФосАгро ао","nm":"ФосАгро ПАО ао","c":"chm","p":4719.0,"chg":1.59,"b1":5031.0,"b3":5216.0,"b6":5350.0,"b12":6275.0,"vol":31.1,"hi":7766.0,"lo":4473.0,"liq":579521090,"cap":615772500000,"lvl":1,"t":"1"},{"s":"SPBE","i":"RU000A0JQ9P9","n":"СПБ Биржа","nm":"СПБ Биржа ао","c":"fin","p":129.5,"chg":0.62,"b1":167.2,"b3":142.5,"b6":141.7,"b12":253.7,"vol":50.8,"hi":265.0,"lo":100.3,"liq":532910910,"cap":17136864003,"lvl":3,"t":"1"},{"s":"IRAO","i":"RU000A0JPNM1","n":"ИнтерРАОао","nm":"\"Интер РАО\" ПАО ао","c":"el","p":2.296,"chg":1.48,"b1":2.667,"b3":2.4125,"b6":2.592,"b12":3.055,"vol":31.6,"hi":3.61,"lo":2.08,"liq":529146196,"cap":238762800000,"lvl":1,"t":"1"},{"s":"SBERP","i":"RU0009029557","n":"Сбербанк-п","nm":"Сбербанк России ПАО ап","c":"fin","p":278.12,"chg":2.62,"b1":290.02,"b3":281.48,"b6":301.99,"b12":298.66,"vol":17.6,"hi":327.23,"lo":263.26,"liq":516505937,"cap":276130000000,"lvl":1,"t":"2"},{"s":"MTSS","i":"RU0007775219","n":"МТС-ао","nm":"Мобильные ТелеСистемы ПАО ао","c":"tel","p":168.85,"chg":0.96,"b1":174.15,"b3":175.05,"b6":215.9,"b12":213.05,"vol":28.4,"hi":234.75,"lo":158.05,"liq":512506025,"cap":337526648018,"lvl":1,"t":"1"},{"s":"HYDR","i":"RU000A0JPKH7","n":"РусГидро","nm":"ПАО \"РусГидро\"","c":"el","p":0.4769,"chg":2.96,"b1":0.5427,"b3":0.3844,"b6":0.3115,"b12":0.441,"vol":40.1,"hi":0.57,"lo":0.24,"liq":466459985,"cap":217637399385,"lvl":1,"t":"1"},{"s":"SIBN","i":"RU0009062467","n":"Газпрнефть","nm":"Газпром нефть ПАО ао","c":"oth","p":491.25,"chg":0.45,"b1":485.9,"b3":556.5,"b6":441.9,"b12":489.3,"vol":31.0,"hi":633.9,"lo":369.75,"liq":401150286,"cap":2325607472930,"lvl":3,"t":"1"},{"s":"SNGS","i":"RU0008926258","n":"Сургнфгз","nm":"Сургутнефтегаз ПАО акции об.","c":"oil","p":14.93,"chg":1.22,"b1":16.125,"b3":15.845,"b6":15.645,"b12":22.18,"vol":33.9,"hi":23.24,"lo":13.03,"liq":392953251,"cap":530888281316,"lvl":2,"t":"1"},{"s":"DOMRF","i":"RU000A0ZZFU5","n":"ДОМ.РФ","nm":"ПАО ДОМ.РФ","c":"fin","p":2163.0,"chg":1.35,"b1":2140.4,"b3":2110.1,"b6":2249.6,"b12":1793.1,"vol":21.8,"hi":2450.4,"lo":1790.0,"liq":392081385,"cap":386329010777,"lvl":1,"t":"1"},{"s":"FIXR","i":"RU000A10B5G8","n":"Фикс Прайс","nm":"ПАО Фикс Прайс","c":"con","p":0.6035,"chg":0.37,"b1":0.6259,"b3":0.3959,"b6":0.416,"b12":0.565,"vol":40.0,"hi":0.69,"lo":0.35,"liq":381593533,"cap":59710000000,"lvl":1,"t":"1"},{"s":"TATNP","i":"RU0006944147","n":"Татнфт 3ап","nm":"ПАО \"Татнефть\" ап 3 вып.","c":"oil","p":550.3,"chg":0.94,"b1":548.2,"b3":609.8,"b6":445.5,"b12":534.3,"vol":34.0,"hi":648.1,"lo":399.5,"liq":378603349,"cap":81631203900,"lvl":1,"t":"2"},{"s":"HEAD","i":"RU000A107662","n":"Хэдхантер","nm":"МКПАО Хэдхантер","c":"oth","p":2390.0,"chg":-0.25,"b1":2616.0,"b3":2889.0,"b6":2533.0,"b12":2872.0,"vol":24.4,"hi":3032.0,"lo":2308.0,"liq":325117618,"cap":112205735004,"lvl":1,"t":"1"},{"s":"MTLR","i":"RU000A0DKXV5","n":"Мечел ао","nm":"Мечел ПАО ао","c":"met","p":33.69,"chg":0.45,"b1":40.96,"b3":41.3,"b6":39.91,"b12":73.86,"vol":43.8,"hi":75.86,"lo":29.61,"liq":312462313,"cap":14065788474,"lvl":1,"t":"1"},{"s":"RAGR","i":"RU000A0JQUZ6","n":"Русагро","nm":"Группа Русагро","c":"con","p":61.34,"chg":0.43,"b1":67.76,"b3":70.06,"b6":83.84,"b12":112.56,"vol":57.0,"hi":130.44,"lo":55.06,"liq":306169709,"cap":58790525472,"lvl":1,"t":"1"},{"s":"TRMK","i":"RU000A0B6NK6","n":"ТМК ао","nm":"ПАО ТМК","c":"met","p":49.18,"chg":-3.79,"b1":62.38,"b3":59.96,"b6":60.94,"b12":103.32,"vol":52.7,"hi":106.4,"lo":47.02,"liq":286560433,"cap":54319403666,"lvl":2,"t":"1"},{"s":"FLOT","i":"RU000A0JXNU8","n":"Совкомфлот","nm":"Совкомфлот ао","c":"trn","p":70.56,"chg":-0.17,"b1":79.1,"b3":82.82,"b6":73.54,"b12":77.37,"vol":32.7,"hi":92.49,"lo":63.33,"liq":284797560,"cap":167603319594,"lvl":1,"t":"1"},{"s":"LSRG","i":"RU000A0JPFP0","n":"ЛСР ао","nm":"Группа ЛСР ПАО ао","c":"oth","p":723.8,"chg":-11.54,"b1":849.8,"b3":505.4,"b6":583.0,"b12":668.8,"vol":48.5,"hi":952.0,"lo":471.2,"liq":272541949,"cap":73130846607,"lvl":1,"t":"1"},{"s":"RTKM","i":"RU0008943394","n":"Ростел -ао","nm":"Ростелеком (ПАО) ао.","c":"tel","p":38.29,"chg":1.56,"b1":45.28,"b3":39.92,"b6":42.98,"b12":63.51,"vol":30.3,"hi":66.45,"lo":36.87,"liq":234188141,"cap":125082221095,"lvl":1,"t":"1"},{"s":"SGZH","i":"RU000A102XG9","n":"Сегежа","nm":"Сегежа ао","c":"oth","p":0.584,"chg":1.39,"b1":0.7,"b3":0.689,"b6":0.671,"b12":1.208,"vol":68.3,"hi":1.35,"lo":0.37,"liq":204333872,"cap":45147975000,"lvl":2,"t":"1"},{"s":"RNFT","i":"RU000A0JSE60","n":"РуссНфт ао","nm":"РуссНефть НК ПАО ао","c":"oth","p":67.0,"chg":0.07,"b1":75.2,"b3":85.85,"b6":67.8,"b12":99.45,"vol":48.3,"hi":144.8,"lo":64.9,"liq":187767463,"cap":19617804000,"lvl":1,"t":"1"},{"s":"FEES","i":"RU000A0JPNN9","n":"Россети","nm":"\"ФСК - Россети\" ПАО","c":"el","p":0.0587,"chg":4.22,"b1":0.0611,"b3":0.0497,"b6":0.0479,"b12":0.0717,"vol":40.7,"hi":0.08,"lo":0.04,"liq":184115553,"cap":134594786286,"lvl":1,"t":"1"},{"s":"FESH","i":"RU0008992318","n":"ДВМП ао","nm":"ДВ морское пароходство ПАО ао","c":"trn","p":71.01,"chg":-1.39,"b1":67.77,"b3":60.15,"b6":53.38,"b12":49.97,"vol":44.8,"hi":79.52,"lo":49.9,"liq":175665752,"cap":208594350000,"lvl":3,"t":"1"},{"s":"VSEH","i":"RU000A108K09","n":"ВИ.ру","nm":"ВИ.ру","c":"con","p":76.19,"chg":1.9,"b1":87.9,"b3":74.32,"b6":63.58,"b12":68.29,"vol":35.7,"hi":93.7,"lo":51.71,"liq":167037739,"cap":37800000000,"lvl":1,"t":"1"},{"s":"WUSH","i":"RU000A105EX7","n":"iВУШХолднг","nm":"ВУШ Холдинг ао","c":"con","p":23.43,"chg":-1.68,"b1":36.46,"b3":37.63,"b6":51.64,"b12":93.37,"vol":62.4,"hi":107.26,"lo":23.29,"liq":154418221,"cap":2604121260,"lvl":2,"t":"1"},{"s":"ASTR","i":"RU000A106T36","n":"iАстра ао","nm":"Группа Астра ао","c":"inn","p":169.6,"chg":3.04,"b1":209.75,"b3":218.5,"b6":167.55,"b12":261.1,"vol":56.5,"hi":286.45,"lo":125.5,"liq":151681275,"cap":36309000000,"lvl":1,"t":"1"},{"s":"LENT","i":"RU000A102S15","n":"Лента ао","nm":"Лента МКПАО ао","c":"con","p":1847.0,"chg":-0.65,"b1":1888.5,"b3":1687.0,"b6":1690.0,"b12":1965.0,"vol":31.2,"hi":2255.5,"lo":1598.0,"liq":131177518,"cap":212832836495,"lvl":3,"t":"1"},{"s":"DELI","i":"RU000A107J11","n":"iКаршеринг","nm":"Каршеринг Руссия ао","c":"inn","p":23.0,"chg":-0.86,"b1":42.2,"b3":44.95,"b6":45.3,"b12":110.05,"vol":53.9,"hi":110.05,"lo":22.2,"liq":120916765,"cap":4053320764,"lvl":2,"t":"1"},{"s":"ENPG","i":"RU000A100K72","n":"ЭН+ГРУП ао","nm":"МКПАО ЭН+ ГРУП ао","c":"met","p":272.55,"chg":1.28,"b1":302.85,"b3":306.6,"b6":328.95,"b12":450.6,"vol":41.6,"hi":532.65,"lo":232.45,"liq":115014077,"cap":175268194618,"lvl":1,"t":"1"},{"s":"SELG","i":"RU000A0JPR50","n":"Селигдар","nm":"ПАО \"Селигдар\"  ао","c":"met","p":28.14,"chg":2.63,"b1":34.57,"b3":36.81,"b6":35.59,"b12":45.2,"vol":54.5,"hi":63.19,"lo":24.74,"liq":109609047,"cap":29396200000,"lvl":1,"t":"1"},{"s":"BSPB","i":"RU0009100945","n":"БСП ао","nm":"ПАО \"Банк \"Санкт-Петербург\" ао","c":"fin","p":239.82,"chg":2.77,"b1":242.71,"b3":262.3,"b6":263.58,"b12":312.91,"vol":33.7,"hi":343.78,"lo":218.03,"liq":103936720,"cap":103702038630,"lvl":1,"t":"1"},{"s":"UPRO","i":"RU000A0JNGA5","n":"Юнипро ао","nm":"Юнипро ПАО ао","c":"el","p":0.9595,"chg":2.68,"b1":1.1,"b3":1.0195,"b6":1.0835,"b12":1.468,"vol":42.0,"hi":1.67,"lo":0.76,"liq":101258218,"cap":59581027307,"lvl":1,"t":"1"},{"s":"SOFL","i":"RU000A0ZZBC2","n":"iСофтлайн","nm":"Софтлайн ао","c":"inn","p":63.0,"chg":12.3,"b1":47.26,"b3":48.82,"b6":44.52,"b12":79.08,"vol":43.8,"hi":82.68,"lo":39.76,"liq":100273449,"cap":25048125240,"lvl":2,"t":"1"},{"s":"BELU","i":"RU000A0HL5M1","n":"НоваБев ао","nm":"НоваБев Групп ПАО ао","c":"con","p":243.4,"chg":0.91,"b1":287.0,"b3":254.2,"b6":262.8,"b12":412.0,"vol":34.6,"hi":446.2,"lo":209.2,"liq":91184626,"cap":31069120000,"lvl":1,"t":"1"},{"s":"CBOM","i":"RU000A0JUG31","n":"МКБ ао","nm":"\"МКБ\" ПАО ао","c":"fin","p":9.913,"chg":-1.7,"b1":9.95,"b3":9.762,"b6":8.191,"b12":6.558,"vol":64.3,"hi":14.3,"lo":5.13,"liq":88425102,"cap":347520037772,"lvl":1,"t":"1"},{"s":"PRMD","i":"RU000A108JF7","n":"iПРОМОМЕД","nm":"ПРОМОМЕД","c":"con","p":448.4,"chg":-0.2,"b1":458.35,"b3":412.45,"b6":360.3,"b12":401.4,"vol":26.0,"hi":464.5,"lo":326.2,"liq":79766283,"cap":95603750000,"lvl":2,"t":"1"},{"s":"RENI","i":"RU000A0ZZM04","n":"Ренессанс","nm":"Ренессанс Страхование ао","c":"fin","p":63.72,"chg":0.63,"b1":67.76,"b3":68.5,"b6":80.9,"b12":95.8,"vol":25.9,"hi":97.08,"lo":63.32,"liq":76817704,"cap":35611560753,"lvl":1,"t":"1"},{"s":"MDMG","i":"RU000A108KL3","n":"MDMG-ао","nm":"МКПАО «МД Медикал Груп»","c":"con","p":1230.6,"chg":-1.16,"b1":1256.9,"b3":1296.5,"b6":1202.1,"b12":1416.9,"vol":24.1,"hi":1554.2,"lo":1060.9,"liq":76765881,"cap":91832812224,"lvl":1,"t":"1"},{"s":"IVAT","i":"RU000A108GD8","n":"iИВА","nm":"ПАО ИВА ао","c":"inn","p":49.7,"chg":3.22,"b1":61.15,"b3":66.0,"b6":57.0,"b12":171.6,"vol":66.5,"hi":171.6,"lo":39.45,"liq":76118098,"cap":5365000000,"lvl":2,"t":"1"},{"s":"SFIN","i":"RU000A0JVW89","n":"ЭсЭфАй ао","nm":"ЭсЭфАй ПАО ао","c":"fin","p":548.4,"chg":-0.25,"b1":589.8,"b3":570.2,"b6":554.2,"b12":1799.0,"vol":76.3,"hi":1828.2,"lo":272.8,"liq":74446526,"cap":26742315050,"lvl":1,"t":"1"},{"s":"AQUA","i":"RU000A0JQTS3","n":"ИНАРКТИКА","nm":"ПАО ИНАРКТИКА","c":"con","p":301.9,"chg":1.21,"b1":334.0,"b3":316.4,"b6":311.8,"b12":492.6,"vol":36.1,"hi":502.2,"lo":263.9,"liq":69779791,"cap":26371782365,"lvl":1,"t":"1"},{"s":"OZPH","i":"RU000A109B25","n":"iОзонФарм","nm":"Озон Фармацевтика","c":"con","p":41.34,"chg":-0.7,"b1":48.46,"b3":44.46,"b6":40.19,"b12":50.47,"vol":27.5,"hi":52.86,"lo":35.77,"liq":67494536,"cap":49078034153,"lvl":1,"t":"1"},{"s":"BANEP","i":"RU0007976965","n":"Башнефт ап","nm":"Башнефть АНК ап","c":"oil","p":733.5,"chg":-0.88,"b1":760.5,"b3":752.0,"b6":850.0,"b12":889.5,"vol":32.2,"hi":1042.5,"lo":726.5,"liq":64656994,"cap":21983552856,"lvl":3,"t":"2"},{"s":"UWGN","i":"RU000A0JVBT9","n":"ОВК ао","nm":"ПАО НПК ОВК ао","c":"oth","p":18.36,"chg":-1.5,"b1":21.18,"b3":19.78,"b6":17.16,"b12":30.58,"vol":52.0,"hi":31.88,"lo":12.6,"liq":63006522,"cap":52828999190,"lvl":3,"t":"1"},{"s":"UGLD","i":"RU000A0JPP37","n":"ЮГК","nm":"ЮГК","c":"met","p":0.5225,"chg":1.87,"b1":0.6708,"b3":0.7221,"b6":0.5641,"b12":0.5575,"vol":46.6,"hi":0.87,"lo":0.5,"liq":60406914,"cap":117070285177,"lvl":2,"t":"1"},{"s":"GLRX","i":"RU000A10CRQ4","n":"ГЛОРАКС","nm":"ПАО ГЛОРАКС","c":"oth","p":25.31,"chg":0.8,"b1":33.7,"b3":37.46,"b6":38.34,"b12":60.02,"vol":42.9,"hi":63.34,"lo":25.05,"liq":56488496,"cap":7081625000,"lvl":2,"t":"1"},{"s":"RASP","i":"RU000A0B90N8","n":"Распадская","nm":"ПАО Распадская ао","c":"met","p":107.45,"chg":1.9,"b1":126.1,"b3":133.35,"b6":102.95,"b12":167.8,"vol":39.0,"hi":178.2,"lo":96.8,"liq":53253985,"cap":71333389314,"lvl":2,"t":"1"},{"s":"MBNK","i":"RU000A0JRH43","n":"МТС Банк","nm":"МТС-Банк ао","c":"fin","p":844.5,"chg":0.9,"b1":948.5,"b3":929.5,"b6":1071.5,"b12":1303.5,"vol":28.3,"hi":1446.5,"lo":801.0,"liq":52464485,"cap":31559901717,"lvl":1,"t":"1"},{"s":"DATA","i":"RU000A108ZR8","n":"iАренадата","nm":"Группа Аренадата","c":"inn","p":84.7,"chg":0.67,"b1":101.0,"b3":87.58,"b6":75.24,"b12":84.16,"vol":41.5,"hi":112.96,"lo":60.28,"liq":51333156,"cap":19520930272,"lvl":2,"t":"1"},{"s":"MSNG","i":"RU0008958863","n":"+МосЭнерго","nm":"МосЭнерго акции обыкн.","c":"el","p":1.1605,"chg":0.17,"b1":1.299,"b3":1.371,"b6":1.7905,"b12":2.143,"vol":33.8,"hi":2.65,"lo":1.15,"liq":50519859,"cap":45950259813,"lvl":1,"t":"1"},{"s":"MVID","i":"RU000A0JPGA0","n":"М.видео","nm":"\"М.видео\" ПАО ао","c":"oth","p":41.9,"chg":-0.24,"b1":46.8,"b3":43.5,"b6":56.55,"b12":83.4,"vol":53.1,"hi":84.0,"lo":36.4,"liq":48638302,"cap":7550265534,"lvl":1,"t":"1"},{"s":"BTBR","i":"RU000A104U43","n":"iВ2В-РТС","nm":"В2В-РТС","c":"inn","p":123.52,"chg":0.05,"b1":136.91,"b3":125.93,"b6":127.94,"b12":null,"vol":27.1,"hi":144.26,"lo":110.87,"liq":48191323,"cap":22256877450,"lvl":2,"t":"1"},{"s":"MTLRP","i":"RU000A0JPV70","n":"Мечел ап","nm":"Мечел ПАО ап","c":"met","p":32.7,"chg":4.98,"b1":38.3,"b3":39.2,"b6":37.3,"b12":65.4,"vol":44.7,"hi":74.2,"lo":29.7,"liq":45871844,"cap":4509599738,"lvl":1,"t":"2"},{"s":"BAZA","i":"RU000A10CTQ0","n":"iБАЗИС","nm":"ГК БАЗИС","c":"inn","p":144.66,"chg":-0.17,"b1":148.46,"b3":107.22,"b6":100.32,"b12":105.1,"vol":38.8,"hi":155.44,"lo":85.4,"liq":45552866,"cap":23763300000,"lvl":2,"t":"1"},{"s":"NMTP","i":"RU0009084446","n":"НМТП ао","nm":"НМТП (ПАО) ао","c":"trn","p":6.12,"chg":0.08,"b1":6.69,"b3":6.75,"b6":8.22,"b12":8.535,"vol":27.4,"hi":8.93,"lo":6.06,"liq":42838662,"cap":117195976709,"lvl":3,"t":"1"},{"s":"RTKMP","i":"RU0009046700","n":"Ростел -ап","nm":"Ростелеком (ПАО) ап.","c":"tel","p":39.15,"chg":1.82,"b1":45.85,"b3":41.3,"b6":44.9,"b12":61.2,"vol":27.5,"hi":63.55,"lo":37.6,"liq":42283925,"cap":8120649446,"lvl":1,"t":"2"},{"s":"LSNGP","i":"RU0009092134","n":"РСетиЛЭ-п","nm":"Россети Ленэнерго ПАО-ап","c":"el","p":352.05,"chg":1.91,"b1":344.55,"b3":336.4,"b6":339.75,"b12":285.4,"vol":24.7,"hi":386.0,"lo":285.4,"liq":41414186,"cap":32553907755,"lvl":3,"t":"2"},{"s":"UNAC","i":"RU000A0JPLZ7","n":"iАвиастКао","nm":"Об.авиастр.корп. ПАО ао","c":"inn","p":0.2645,"chg":2.12,"b1":0.354,"b3":0.382,"b6":0.2665,"b12":0.504,"vol":57.8,"hi":0.5,"lo":0.18,"liq":39253681,"cap":277330818440,"lvl":3,"t":"1"},{"s":"ETLN","i":"RU000A10C1L6","n":"ЭталонГруп","nm":"МКПАО Эталон Груп","c":"oth","p":18.66,"chg":0.54,"b1":21.62,"b3":19.44,"b6":23.64,"b12":39.5,"vol":45.6,"hi":43.14,"lo":17.18,"liq":36120934,"cap":14285199917,"lvl":2,"t":"1"},{"s":"MGKL","i":"RU000A0JVJQ8","n":"МГКЛ","nm":"МГКЛ ао","c":"oth","p":0.21,"chg":0.96,"b1":0.2725,"b3":1.968,"b6":2.4125,"b12":2.3965,"vol":83.9,"hi":2.89,"lo":0.18,"liq":31298105,"cap":265125905,"lvl":3,"t":"1"},{"s":"IRKT","i":"RU0006752979","n":"Яковлев-3","nm":"\"Яковлев\" ПАО ак.об.-3","c":"oth","p":15.76,"chg":0.9,"b1":19.16,"b3":18.46,"b6":16.56,"b12":26.06,"vol":46.1,"hi":28.48,"lo":11.66,"liq":28972781,"cap":189928166874,"lvl":3,"t":"1"},{"s":"DIAS","i":"RU000A107ER5","n":"iДиасофт","nm":"Диасофт ао","c":"inn","p":1201.0,"chg":5.26,"b1":1206.5,"b3":1157.5,"b6":996.0,"b12":1792.5,"vol":35.6,"hi":1879.0,"lo":916.0,"liq":28837547,"cap":12442500000,"lvl":2,"t":"1"},{"s":"MRKV","i":"RU000A0JPPN4","n":"РсетВол ао","nm":"Россети Волга ао","c":"el","p":0.1998,"chg":-0.37,"b1":0.2159,"b3":0.1991,"b6":0.212,"b12":0.1432,"vol":36.2,"hi":0.24,"lo":0.14,"liq":27620677,"cap":37708668736,"lvl":2,"t":"1"},{"s":"MRKC","i":"RU000A0JPPL8","n":"РоссЦентр","nm":"ПАО \"Россети Центр\" ао","c":"el","p":0.6468,"chg":-0.06,"b1":0.717,"b3":0.6934,"b6":0.5712,"b12":0.7888,"vol":46.1,"hi":0.96,"lo":0.47,"liq":27177558,"cap":27483879896,"lvl":2,"t":"1"},{"s":"EUTR","i":"RU000A1002V2","n":"ЕвроТранс","nm":"ЕвроТранс ао","c":"oth","p":2.5,"chg":-5.66,"b1":7.6,"b3":21.9,"b6":59.25,"b12":139.3,"vol":119.7,"hi":150.45,"lo":2.5,"liq":26071183,"cap":381956796,"lvl":3,"t":"1"},{"s":"MSRS","i":"RU000A0ET7Y7","n":"РСетиМР ао","nm":"ПАО Россети Моск.рег. ао","c":"el","p":1.7125,"chg":0.65,"b1":1.767,"b3":1.6155,"b6":1.6355,"b12":1.398,"vol":35.5,"hi":2.12,"lo":1.4,"liq":22854167,"cap":83435247866,"lvl":2,"t":"1"},{"s":"MRKP","i":"RU000A0JPN96","n":"РСетиЦП ао","nm":"Россети Центр и Приволжье ао","c":"el","p":0.5484,"chg":0.48,"b1":0.5696,"b3":0.5214,"b6":0.5758,"b12":0.5094,"vol":36.5,"hi":0.68,"lo":0.43,"liq":22220018,"cap":61972529592,"lvl":2,"t":"1"},{"s":"LEAS","i":"RU000A0ZZFS9","n":"Европлан","nm":"ПАО «ЛК «Европлан»","c":"oth","p":675.0,"chg":0.9,"b1":703.3,"b3":669.6,"b6":655.7,"b12":542.9,"vol":21.6,"hi":729.1,"lo":542.9,"liq":21444670,"cap":80832000000,"lvl":3,"t":"1"},{"s":"GEMC","i":"RU000A107JE2","n":"МКПАО ЮМГ","nm":"Юнайтед Медикал Груп ПАО","c":"con","p":540.0,"chg":0.52,"b1":603.8,"b3":606.7,"b6":658.9,"b12":854.5,"vol":28.9,"hi":907.1,"lo":529.8,"liq":18203584,"cap":61139370653,"lvl":1,"t":"1"},{"s":"MRKU","i":"RU000A0JPPT1","n":"Россети Ур","nm":"Россети Урал (ПАО) ао","c":"el","p":0.6072,"chg":0.5,"b1":0.6596,"b3":0.6226,"b6":0.5564,"b12":0.4532,"vol":34.6,"hi":0.71,"lo":0.45,"liq":16785039,"cap":53454998964,"lvl":2,"t":"1"},{"s":"TGKA","i":"RU000A0JNUD0","n":"ТГК-1","nm":"ао ПАО \"ТГК-1\"","c":"el","p":0.0042,"chg":2.84,"b1":0.0049,"b3":0.0045,"b6":0.0042,"b12":0.0065,"vol":40.5,"hi":0.01,"lo":0.0,"liq":16464241,"cap":16134273170,"lvl":1,"t":"1"},{"s":"APTK","i":"RU0008081765","n":"Аптеки36и6","nm":"ПАО \"Аптечная сеть 36,6\" ао","c":"con","p":5.872,"chg":3.02,"b1":6.89,"b3":6.534,"b6":4.804,"b12":8.47,"vol":37.7,"hi":8.61,"lo":4.48,"liq":13938198,"cap":44378603132,"lvl":2,"t":"1"},{"s":"OGKB","i":"RU000A0JNG55","n":"ОГК-2 ао","nm":"ОГК-2 ПАО ао","c":"el","p":0.1982,"chg":1.12,"b1":0.2312,"b3":0.2199,"b6":0.2033,"b12":0.3366,"vol":38.1,"hi":0.37,"lo":0.17,"liq":13790197,"cap":27391294284,"lvl":2,"t":"1"},{"s":"BANE","i":"RU0007976957","n":"Башнефт ао","nm":"Башнефть АНК ао","c":"oth","p":1133.5,"chg":0.4,"b1":1184.0,"b3":1226.5,"b6":1091.0,"b12":1460.5,"vol":35.7,"hi":1747.5,"lo":895.5,"liq":13679420,"cap":168249304482,"lvl":3,"t":"1"},{"s":"KMAZ","i":"RU0008959580","n":"КАМАЗ","nm":"КАМАЗ ПАО","c":"oth","p":49.2,"chg":-0.81,"b1":58.8,"b3":56.8,"b6":48.3,"b12":84.7,"vol":41.6,"hi":91.6,"lo":39.7,"liq":12671434,"cap":34583525435,"lvl":2,"t":"1"},{"s":"USBN","i":"RU0006929536","n":"УралСиб ао","nm":"БАНК УРАЛСИБ ПАО ао","c":"oth","p":0.1227,"chg":-3.08,"b1":0.1795,"b3":0.1129,"b6":0.1464,"b12":0.1151,"vol":49.7,"hi":0.18,"lo":0.11,"liq":12468230,"cap":44584675533,"lvl":3,"t":"1"},{"s":"MRKZ","i":"RU000A0JPPB9","n":"РСетиСЗ ао","nm":"ПАО Россети Северо-Запад ао","c":"el","p":0.1331,"chg":0.57,"b1":0.13,"b3":0.1298,"b6":0.1285,"b12":0.1017,"vol":52.5,"hi":0.2,"lo":0.1,"liq":10195584,"cap":12710792000,"lvl":2,"t":"1"},{"s":"ROLO","i":"RU000A0JU1B0","n":"Русолово","nm":"\"Русолово\" ПАО ао","c":"oth","p":0.278,"chg":1.16,"b1":0.3416,"b3":0.3634,"b6":0.247,"b12":0.531,"vol":55.2,"hi":0.73,"lo":0.2,"liq":10029856,"cap":8340278000,"lvl":3,"t":"1"},{"s":"VSMO","i":"RU0009100291","n":"ВСМПО-АВСМ","nm":"Корп. ВСМПО-АВИСМА (ПАО) ао","c":"met","p":19520.0,"chg":0.51,"b1":22180.0,"b3":23160.0,"b6":20180.0,"b12":32340.0,"vol":31.9,"hi":32340.0,"lo":18280.0,"liq":9754919,"cap":223673037200,"lvl":2,"t":"1"},{"s":"SVAV","i":"RU0006914488","n":"СОЛЛЕРС","nm":"ПАО \"СОЛЛЕРС\"","c":"con","p":318.0,"chg":1.44,"b1":365.0,"b3":377.0,"b6":301.0,"b12":571.5,"vol":59.6,"hi":583.5,"lo":236.5,"liq":9675473,"cap":9965319316,"lvl":2,"t":"1"},{"s":"GCHE","i":"RU000A0JL4R1","n":"ЧеркизГ-ао","nm":"Группа Черкизово ПАО-ао","c":"oth","p":3341.0,"chg":1.86,"b1":3790.0,"b3":3564.0,"b6":2942.0,"b12":3298.0,"vol":29.2,"hi":4092.0,"lo":2785.0,"liq":9308168,"cap":141063842322,"lvl":3,"t":"1"},{"s":"HNFG","i":"RU000A106XF2","n":"ХЭНДЕРСОН","nm":"ХЭНДЕРСОН ао","c":"oth","p":233.2,"chg":0.09,"b1":280.0,"b3":283.8,"b6":291.6,"b12":517.0,"vol":30.8,"hi":526.8,"lo":233.0,"liq":8877479,"cap":9464000130,"lvl":2,"t":"1"},{"s":"TGKN","i":"RU000A0H1ES3","n":"ТГК-14","nm":"ао ПАО \"ТГК-14\"","c":"oth","p":0.0031,"chg":-0.33,"b1":0.0037,"b3":0.0039,"b6":0.0033,"b12":0.0054,"vol":54.7,"hi":0.01,"lo":0.0,"liq":8714050,"cap":4196051932,"lvl":2,"t":"1"},{"s":"ELFV","i":"RU000A0F5UN3","n":"ЭЛ5Энер ао","nm":"\"ЭЛ5-Энерго\" ПАО","c":"el","p":0.3174,"chg":-0.69,"b1":0.3556,"b3":0.3786,"b6":0.3686,"b12":0.4982,"vol":33.0,"hi":0.52,"lo":0.29,"liq":8475362,"cap":19621686608,"lvl":1,"t":"1"},{"s":"ZAYM","i":"RU000A107RM8","n":"Займер ао","nm":"Займер ао","c":"oth","p":122.95,"chg":0.7,"b1":131.8,"b3":127.85,"b6":142.85,"b12":155.2,"vol":19.6,"hi":160.4,"lo":122.1,"liq":8428750,"cap":12235000000,"lvl":3,"t":"1"},{"s":"LPSB","i":"RU000A0D8MR7","n":"ЛЭСК ао","nm":"Липецкая энергосбыт.ком.ОАО ао","c":"oth","p":49.8,"chg":-2.16,"b1":90.45,"b3":49.45,"b6":47.5,"b12":64.3,"vol":59.5,"hi":99.75,"lo":42.55,"liq":7834485,"cap":7605023355,"lvl":3,"t":"1"},{"s":"GTRK","i":"RU000A0ZYD22","n":"ГТМ ао","nm":"ПАО \"ГТМ\" ао","c":"oth","p":34.8,"chg":-3.87,"b1":45.2,"b3":47.1,"b6":72.8,"b12":176.5,"vol":71.3,"hi":177.0,"lo":32.4,"liq":7685418,"cap":2092943896,"lvl":3,"t":"1"},{"s":"KAZT","i":"RU000A0B9BV2","n":"Куйбазот","nm":"Куйбышевазот ПАО ао","c":"oth","p":311.4,"chg":-3.71,"b1":350.4,"b3":350.0,"b6":316.2,"b12":423.2,"vol":42.1,"hi":473.4,"lo":240.4,"liq":7354021,"cap":56153244540,"lvl":3,"t":"1"},{"s":"EVRZ","i":"RU0009084438","n":"ЕВРАЗ","nm":"ПАО ЕВРАЗ","c":"oth","p":37.65,"chg":-0.92,"b1":47.0,"b3":50.9,"b6":51.94,"b12":null,"vol":37.4,"hi":60.05,"lo":37.65,"liq":6347500,"cap":152585589316,"lvl":3,"t":"1"},{"s":"INCB","i":"RU000A10CL72","n":"Инкаб","nm":"Инкаб Холдинг","c":"oth","p":81.1,"chg":-1.17,"b1":87.58,"b3":64.5,"b6":98.0,"b12":null,"vol":52.7,"hi":99.0,"lo":62.04,"liq":5475667,"cap":8432466168,"lvl":3,"t":"1"},{"s":"SAGO","i":"RU0009098255","n":"СамарЭн-ао","nm":"Самараэнерго (ПАО) - ао","c":"oth","p":2.18,"chg":0.0,"b1":3.19,"b3":2.155,"b6":2.23,"b12":2.73,"vol":53.5,"hi":3.33,"lo":1.83,"liq":5319468,"cap":7744402409,"lvl":3,"t":"1"},{"s":"KLVZ","i":"RU000A107KX0","n":"Кристалл","nm":"Алкогольная Группа Кристалл","c":"oth","p":0.736,"chg":0.82,"b1":1.634,"b3":1.802,"b6":1.82,"b12":3.122,"vol":52.8,"hi":3.3,"lo":0.73,"liq":5155891,"cap":676052682,"lvl":3,"t":"1"},{"s":"NKNCP","i":"RU0006765096","n":"НКНХ ап","nm":"\"Нижнекамскнефтехим\" ПАО ап","c":"chm","p":34.34,"chg":0.12,"b1":40.58,"b3":36.04,"b6":37.58,"b12":62.0,"vol":27.7,"hi":63.96,"lo":33.6,"liq":4836838,"cap":7502383275,"lvl":3,"t":"2"},{"s":"NKHP","i":"RU000A0BLWD7","n":"НКХП ао","nm":"НКХП ПАО ао","c":"trn","p":316.5,"chg":-0.63,"b1":371.5,"b3":385.5,"b6":365.0,"b12":502.5,"vol":42.9,"hi":609.5,"lo":287.5,"liq":4819477,"cap":21326853500,"lvl":3,"t":"1"},{"s":"AKRN","i":"RU0009028674","n":"Акрон","nm":"Акрон ПАО ао","c":"chm","p":15465.0,"chg":0.72,"b1":16300.0,"b3":18002.0,"b6":16228.0,"b12":17830.0,"vol":26.1,"hi":20982.0,"lo":14304.0,"liq":4635587,"cap":555768198720,"lvl":2,"t":"1"},{"s":"ABIO","i":"RU000A0JNAB6","n":"iАРТГЕН ао","nm":"ПАО \"Артген\"","c":"inn","p":38.52,"chg":1.96,"b1":44.76,"b3":43.6,"b6":42.12,"b12":68.6,"vol":42.9,"hi":70.24,"lo":32.52,"liq":4433277,"cap":3540909137,"lvl":2,"t":"1"},{"s":"KROT","i":"RU0008913850","n":"КрасОкт-ао","nm":"\"КрасныйОктябрь\" ПАО - ао","c":"oth","p":1146.0,"chg":6.41,"b1":1324.0,"b3":1025.0,"b6":888.0,"b12":1582.0,"vol":43.9,"hi":1843.0,"lo":809.0,"liq":3663829,"cap":10443521539,"lvl":3,"t":"1"},{"s":"PMSBP","i":"RU000A0ET156","n":"ПермьЭнС-п","nm":"\"Пермэнергосбыт\" ПАО ап","c":"oth","p":433.6,"chg":-1.05,"b1":467.2,"b3":460.2,"b6":421.2,"b12":439.0,"vol":52.2,"hi":930.0,"lo":357.4,"liq":3549763,"cap":4886546400,"lvl":3,"t":"2"},{"s":"SAGOP","i":"RU0009084495","n":"СамарЭн-ап","nm":"Самараэнерго (ПАО) - ап","c":"oth","p":2.215,"chg":2.07,"b1":3.21,"b3":2.145,"b6":2.15,"b12":2.66,"vol":50.5,"hi":3.41,"lo":1.76,"liq":3497991,"cap":826540276,"lvl":3,"t":"2"},{"s":"KZOS","i":"RU0009089825","n":"ОргСинт ао","nm":"ПАО \"Органический синтез\" ао","c":"oth","p":37.6,"chg":0.53,"b1":48.9,"b3":46.1,"b6":49.6,"b12":65.9,"vol":42.8,"hi":69.9,"lo":36.8,"liq":3209865,"cap":67655820600,"lvl":3,"t":"1"},{"s":"DZRDP","i":"RU000A0JQW29","n":"ДонскЗР п","nm":"Донской завод радиодеталей ап","c":"oth","p":830.0,"chg":0.0,"b1":1170.0,"b3":1760.0,"b6":1500.0,"b12":2570.0,"vol":58.7,"hi":2570.0,"lo":820.0,"liq":3176120,"cap":93864580,"lvl":3,"t":"2"},{"s":"NKNC","i":"RU0009100507","n":"НКНХ ао","nm":"\"Нижнекамскнефтехим\" ПАО ао","c":"oth","p":37.6,"chg":0.27,"b1":46.7,"b3":45.35,"b6":49.25,"b12":80.0,"vol":37.4,"hi":83.5,"lo":35.8,"liq":3061914,"cap":60019286000,"lvl":3,"t":"1"},{"s":"RBCM","i":"RU000A0JR6A6","n":"ГК РБК ао","nm":"ГК РБК ПАО ао","c":"oth","p":7.055,"chg":0.07,"b1":7.475,"b3":7.455,"b6":7.055,"b12":11.46,"vol":42.1,"hi":11.61,"lo":5.84,"liq":2638892,"cap":2577698620,"lvl":3,"t":"1"},{"s":"LIFE","i":"RU000A0JR514","n":"Фармсинтез","nm":"Фармсинтез ПАО ао","c":"oth","p":1.395,"chg":-0.71,"b1":1.71,"b3":1.65,"b6":1.99,"b12":3.115,"vol":53.2,"hi":3.48,"lo":1.04,"liq":2535085,"cap":612148847,"lvl":3,"t":"1"},{"s":"STSBP","i":"RU000A0ET1Z7","n":"ЕГП ап","nm":"ЕГП ап","c":"oth","p":3.91,"chg":1.69,"b1":4.495,"b3":3.96,"b6":5.23,"b12":4.99,"vol":60.3,"hi":6.74,"lo":2.75,"liq":2510086,"cap":1010396903,"lvl":3,"t":"2"},{"s":"PMSB","i":"RU000A0ET123","n":"ПермьЭнСб","nm":"\"Пермэнергосбыт\" ПАО ао","c":"oth","p":404.2,"chg":-0.39,"b1":440.4,"b3":431.4,"b6":415.4,"b12":425.7,"vol":44.3,"hi":689.9,"lo":351.0,"liq":2320548,"cap":14520594960,"lvl":3,"t":"1"},{"s":"LSNG","i":"RU0009034490","n":"РСетиЛЭ","nm":"Россети Ленэнерго ПАО-ао","c":"oth","p":11.64,"chg":1.39,"b1":13.08,"b3":13.69,"b6":12.28,"b12":15.16,"vol":35.0,"hi":17.65,"lo":10.88,"liq":2232620,"cap":97682579767,"lvl":3,"t":"1"},{"s":"ASSB","i":"RU000A0D8MM8","n":"АстрЭнСб","nm":"\"Астраханская ЭСК\" ПАО","c":"oth","p":2.82,"chg":0.71,"b1":2.7,"b3":2.59,"b6":2.475,"b12":2.56,"vol":50.0,"hi":3.83,"lo":2.25,"liq":2220507,"cap":2139833716,"lvl":3,"t":"1"},{"s":"LVHK","i":"RU000A0JT7Y2","n":"Левенгук","nm":"Левенгук ПАО ао","c":"oth","p":21.9,"chg":9.23,"b1":20.6,"b3":18.8,"b6":18.6,"b12":23.9,"vol":53.3,"hi":29.55,"lo":16.15,"liq":2206739,"cap":1140857000,"lvl":3,"t":"1"},{"s":"GEMA","i":"RU000A100GC7","n":"iММЦБ ао","nm":"ПАО ММЦБ ао","c":"inn","p":79.3,"chg":0.0,"b1":83.5,"b3":101.0,"b6":109.9,"b12":117.0,"vol":26.9,"hi":128.3,"lo":73.6,"liq":2155761,"cap":1171998720,"lvl":3,"t":"1"},{"s":"ABRD","i":"RU000A0JS5T7","n":"АбрауДюрсо","nm":"Абрау-Дюрсо ПАО ао","c":"oth","p":109.4,"chg":0.0,"b1":120.6,"b3":118.0,"b6":119.6,"b12":162.4,"vol":24.7,"hi":170.4,"lo":99.6,"liq":2114134,"cap":11890691576,"lvl":3,"t":"1"},{"s":"MRKY","i":"RU000A0JPPG8","n":"РоссЮг ао","nm":"Россети Юг  (ПАО) ао","c":"oth","p":0.0684,"chg":0.07,"b1":0.0779,"b3":0.0707,"b6":0.0662,"b12":0.0799,"vol":34.5,"hi":0.09,"lo":0.06,"liq":2113242,"cap":47351922156,"lvl":3,"t":"1"},{"s":"CARM","i":"RU000A105NV2","n":"СТГ","nm":"СТГ ао","c":"oth","p":0.6135,"chg":0.9,"b1":0.7235,"b3":0.6955,"b6":0.857,"b12":1.603,"vol":41.7,"hi":1.61,"lo":0.56,"liq":2077275,"cap":1803086697,"lvl":3,"t":"1"},{"s":"ELMT","i":"RU000A102093","n":"iЭлемент","nm":"Элемент","c":"inn","p":0.081,"chg":0.0,"b1":0.0966,"b3":0.0979,"b6":0.1016,"b12":0.1181,"vol":34.1,"hi":0.15,"lo":0.08,"liq":2000342,"cap":38681898140,"lvl":3,"t":"1"},{"s":"RKKE","i":"RU0009095939","n":"ЭнергияРКК","nm":"РКК Энергия им.С.П.Королева ао","c":"oth","p":10050.0,"chg":-0.1,"b1":10920.0,"b3":11370.0,"b6":10640.0,"b12":16660.0,"vol":36.7,"hi":19800.0,"lo":9040.0,"liq":1908609,"cap":18420490000,"lvl":3,"t":"1"},{"s":"MGTSP","i":"RU0009036479","n":"МГТС-4ап","nm":"ПАО \"МГТС\" ап (4 в)","c":"tel","p":1444.0,"chg":-0.28,"b1":1244.0,"b3":1246.0,"b6":1282.0,"b12":804.0,"vol":41.2,"hi":1452.0,"lo":724.0,"liq":1858846,"cap":22650501320,"lvl":3,"t":"2"},{"s":"UKUZ","i":"RU0005294775","n":"ЮжКузб. ао","nm":"Южный Кузбасс ПАО ао","c":"oth","p":882.0,"chg":-2.0,"b1":1032.0,"b3":558.0,"b6":618.0,"b12":882.0,"vol":61.9,"hi":1484.0,"lo":528.0,"liq":1807608,"cap":31811121760,"lvl":3,"t":"1"},{"s":"VSYD","i":"RU0006334372","n":"ВыбСудЗ ао","nm":"Выборгский Суд.Завод ПАО ао","c":"oth","p":8950.0,"chg":-0.56,"b1":10450.0,"b3":11950.0,"b6":6950.0,"b12":9200.0,"vol":51.5,"hi":11950.0,"lo":5800.0,"liq":1766790,"cap":25326665250,"lvl":3,"t":"1"},{"s":"TGKB","i":"RU000A0JNGS7","n":"ТГК-2","nm":"ао ПАО \"ТГК-2\"","c":"oth","p":0.0042,"chg":2.42,"b1":0.005,"b3":0.0048,"b6":0.0044,"b12":0.0065,"vol":46.7,"hi":0.01,"lo":0.0,"liq":1651801,"cap":6169052519,"lvl":3,"t":"1"},{"s":"BSPBP","i":"RU000A0JP0U9","n":"БСП ап","nm":"Банк Санкт-Петербург ап","c":"oth","p":28.25,"chg":0.89,"b1":33.7,"b3":33.6,"b6":35.15,"b12":51.65,"vol":44.9,"hi":65.9,"lo":27.8,"liq":1630050,"cap":566820000,"lvl":3,"t":"2"},{"s":"MRSB","i":"RU000A0D9AJ7","n":"МордЭнСб","nm":"Мордовск.энергсбыт.комп.ПАО ао","c":"oth","p":0.892,"chg":-0.45,"b1":1.11,"b3":0.986,"b6":0.924,"b12":0.842,"vol":28.2,"hi":1.15,"lo":0.82,"liq":1608991,"cap":1202463713,"lvl":3,"t":"1"},{"s":"DZRD","i":"RU000A0JQW11","n":"ДонскЗР","nm":"Донской завод радиодеталей ао","c":"oth","p":1140.0,"chg":3.17,"b1":1145.0,"b3":1185.0,"b6":1410.0,"b12":4010.0,"vol":57.3,"hi":4330.0,"lo":985.0,"liq":1590565,"cap":391483980,"lvl":3,"t":"1"},{"s":"KZOSP","i":"RU0006753456","n":"ОргСинт ап","nm":"ПАО \"Органический синтез\" ап","c":"oth","p":10.25,"chg":-1.91,"b1":13.66,"b3":16.11,"b6":10.09,"b12":16.91,"vol":49.2,"hi":17.82,"lo":9.89,"liq":1584256,"cap":1242602440,"lvl":3,"t":"2"},{"s":"TTLK","i":"RU000A0HM5C1","n":"Таттел. ао","nm":"\"Таттелеком\" ПАО ао","c":"oth","p":0.588,"chg":1.82,"b1":0.6135,"b3":0.58,"b6":0.5055,"b12":0.6035,"vol":35.0,"hi":0.78,"lo":0.47,"liq":1542149,"cap":12089506312,"lvl":3,"t":"1"},{"s":"MRKS","i":"RU000A0JPPF0","n":"РсетСиб ао","nm":"Россети Сибирь ао","c":"oth","p":0.4305,"chg":-1.03,"b1":0.4475,"b3":0.4745,"b6":0.434,"b12":0.494,"vol":47.2,"hi":0.62,"lo":0.29,"liq":1517006,"cap":40438667126,"lvl":3,"t":"1"},{"s":"MSTT","i":"RU0009177331","n":"Мостотрест","nm":"ПАО \"МОСТОТРЕСТ\" ао","c":"oth","p":65.25,"chg":1.16,"b1":80.65,"b3":69.65,"b6":74.85,"b12":122.9,"vol":40.4,"hi":127.35,"lo":56.2,"liq":1441863,"cap":18372229050,"lvl":3,"t":"1"},{"s":"RGSS","i":"RU0008010855","n":"РГС СК ао","nm":"Росгосстрах СК ПАО ао","c":"oth","p":0.1846,"chg":4.53,"b1":0.1794,"b3":0.1784,"b6":0.1706,"b12":0.2052,"vol":43.5,"hi":0.23,"lo":0.14,"liq":1394589,"cap":89579184587,"lvl":3,"t":"1"},{"s":"KLSB","i":"RU000A0DKZK3","n":"КалужскСК","nm":"ао\"Калужская сбыт.комп.\"ПАО","c":"oth","p":20.54,"chg":-1.63,"b1":18.77,"b3":19.4,"b6":17.01,"b12":19.83,"vol":34.1,"hi":23.55,"lo":16.44,"liq":1279977,"cap":1916659920,"lvl":3,"t":"1"},{"s":"STSB","i":"RU000A0ET1W4","n":"ЕГП","nm":"ЕГП ао","c":"oth","p":3.72,"chg":9.9,"b1":4.07,"b3":3.605,"b6":5.285,"b12":3.735,"vol":69.3,"hi":5.75,"lo":2.56,"liq":1253055,"cap":3165690034,"lvl":3,"t":"1"},{"s":"KRKNP","i":"RU0009100416","n":"СаратНПЗ-п","nm":"Саратовский НПЗ ПАО ап","c":"oth","p":5880.0,"chg":-0.68,"b1":6480.0,"b3":6000.0,"b6":5660.0,"b12":7100.0,"vol":32.7,"hi":7520.0,"lo":4860.0,"liq":1126149,"cap":1476075040,"lvl":3,"t":"2"},{"s":"GECO","i":"RU000A105BN4","n":"iГЕНЕТИКО","nm":"ЦГРМ ГЕНЕТИКО ао","c":"inn","p":13.21,"chg":0.38,"b1":14.78,"b3":14.78,"b6":13.75,"b12":24.15,"vol":49.0,"hi":26.62,"lo":11.03,"liq":1114575,"cap":1188000000,"lvl":3,"t":"1"},{"s":"EELT","i":"RU000A0JWW54","n":"ЕвроЭлтех","nm":"\"ЕвропЭлектротехника\" ПАО ао","c":"oth","p":7.34,"chg":0.55,"b1":7.62,"b3":7.58,"b6":7.38,"b12":8.88,"vol":34.3,"hi":10.18,"lo":6.38,"liq":1034411,"cap":4050307420,"lvl":3,"t":"1"},{"s":"VJGZ","i":"RU0009046460","n":"Варьеган","nm":"ННК-Варьеганнефтегаз ПАО ао","c":"oth","p":2055.0,"chg":-0.48,"b1":2260.0,"b3":2690.0,"b6":2220.0,"b12":2230.0,"vol":85.6,"hi":5330.0,"lo":1840.0,"liq":1002779,"cap":37086775500,"lvl":3,"t":"1"},{"s":"GAZA","i":"RU0009034268","n":"ГАЗ ао","nm":"ГАЗ ПАО ао","c":"oth","p":395.0,"chg":-0.5,"b1":454.0,"b3":411.0,"b6":384.0,"b12":541.0,"vol":32.6,"hi":632.0,"lo":357.0,"liq":997370,"cap":7463664780,"lvl":3,"t":"1"},{"s":"BRZL","i":"RU0009288658","n":"БурЗолото","nm":"Бурятзолото ПАО ао","c":"oth","p":1086.0,"chg":0.37,"b1":1160.0,"b3":1290.0,"b6":1086.0,"b12":1726.0,"vol":60.0,"hi":2056.0,"lo":940.0,"liq":992876,"cap":7659724300,"lvl":3,"t":"1"},{"s":"LMBZ","i":"RU000A108ZX6","n":"Ламбумиз","nm":"Ламбумиз","c":"oth","p":474.0,"chg":0.64,"b1":480.0,"b3":452.5,"b6":461.0,"b12":454.5,"vol":29.5,"hi":565.5,"lo":387.5,"liq":990479,"cap":9784671258,"lvl":3,"t":"1"},{"s":"KRKN","i":"RU0009100408","n":"СаратНПЗ","nm":"Саратовский НПЗ ПАО ао","c":"oth","p":9300.0,"chg":-0.53,"b1":10200.0,"b3":10400.0,"b6":10800.0,"b12":10050.0,"vol":44.9,"hi":13950.0,"lo":8750.0,"liq":985488,"cap":6956511600,"lvl":3,"t":"1"},{"s":"KAZTP","i":"RU000A0B9BW0","n":"Куйбазот-п","nm":"Куйбышевазот ПАО ап","c":"oth","p":317.0,"chg":-1.71,"b1":371.0,"b3":354.0,"b6":318.5,"b12":445.0,"vol":39.2,"hi":472.0,"lo":250.0,"liq":983075,"cap":1004703232,"lvl":3,"t":"2"},{"s":"AVAN","i":"RU000A0DM7B3","n":"Авангрд-ао","nm":"АКБ \"АВАНГАРД\" ПАО ао","c":"oth","p":426.0,"chg":0.24,"b1":513.0,"b3":538.0,"b6":572.0,"b12":666.0,"vol":22.0,"hi":687.0,"lo":425.0,"liq":979272,"cap":34055400000,"lvl":3,"t":"1"},{"s":"NKSH","i":"RU0009100515","n":"Нижкамшина","nm":"Нижнекамскшина ПАО ао","c":"oth","p":30.0,"chg":1.87,"b1":31.8,"b3":32.75,"b6":29.35,"b12":39.5,"vol":40.8,"hi":42.55,"lo":23.6,"liq":946748,"cap":1915121689,"lvl":3,"t":"1"},{"s":"MFGSP","i":"RU0009011134","n":"Мегион-ап","nm":"ап Мегионнефтегаз","c":"oth","p":193.0,"chg":-8.31,"b1":211.5,"b3":236.0,"b6":177.0,"b12":221.0,"vol":80.1,"hi":482.5,"lo":158.5,"liq":912248,"cap":6247749375,"lvl":3,"t":"2"},{"s":"RUSI","i":"RU000A0JQ9W5","n":"ИКРУСС-ИНВ","nm":"РУСС-ИНВЕСТ ИК ПАО ао","c":"oth","p":41.2,"chg":1.98,"b1":53.9,"b3":57.4,"b6":51.3,"b12":65.3,"vol":59.1,"hi":104.7,"lo":40.4,"liq":908706,"cap":4447200000,"lvl":3,"t":"1"},{"s":"JNOS","i":"RU0009100895","n":"Славн-ЯНОС","nm":"Славнефть-ЯНОС (ПАО) ао","c":"oth","p":20.3,"chg":0.1,"b1":25.9,"b3":27.62,"b6":22.3,"b12":16.55,"vol":93.8,"hi":66.06,"lo":16.0,"liq":868299,"cap":19007503255,"lvl":3,"t":"1"},{"s":"NNSB","i":"RU000A0ET5A1","n":"ТНСэнНН ао","nm":"ТНС энерго Нижний Новг.ПАО ао","c":"oth","p":2120.0,"chg":1.44,"b1":2400.0,"b3":2700.0,"b6":3230.0,"b12":4250.0,"vol":49.3,"hi":4790.0,"lo":2060.0,"liq":863674,"cap":8113158000,"lvl":3,"t":"1"},{"s":"SVET","i":"RU000A100592","n":"Светофор","nm":"Светофор Групп ао","c":"oth","p":8.3,"chg":1.72,"b1":9.88,"b3":9.76,"b6":10.08,"b12":15.68,"vol":37.1,"hi":16.02,"lo":8.16,"liq":846639,"cap":185368050,"lvl":3,"t":"1"},{"s":"RZSB","i":"RU000A0D9AF5","n":"РязЭнСб","nm":"\"Рязанская энергосб.комп\" ПАО","c":"oth","p":33.48,"chg":0.18,"b1":35.52,"b3":34.94,"b6":38.6,"b12":34.66,"vol":26.6,"hi":40.54,"lo":31.14,"liq":842978,"cap":6920080957,"lvl":3,"t":"1"},{"s":"DVEC","i":"RU000A0JP2W1","n":"ДЭК ао","nm":"\"ДЭК\" ПАО ао","c":"oth","p":1.401,"chg":1.08,"b1":1.632,"b3":1.726,"b6":1.557,"b12":1.82,"vol":44.5,"hi":1.97,"lo":1.08,"liq":831529,"cap":24164020249,"lvl":3,"t":"1"},{"s":"VJGZP","i":"RU0007964789","n":"Варьеган-п","nm":"ННК-Варьеганнефтегаз ПАО ап","c":"oth","p":1028.0,"chg":-0.96,"b1":1048.0,"b3":1206.0,"b6":908.0,"b12":1145.0,"vol":83.4,"hi":2566.0,"lo":812.0,"liq":808024,"cap":5988944900,"lvl":3,"t":"2"},{"s":"YAKG","i":"RU0007796819","n":"ЯТЭК ао","nm":"Якутская топл.-энерг. комп. ао","c":"oth","p":30.1,"chg":0.17,"b1":33.35,"b3":34.7,"b6":31.0,"b12":43.1,"vol":41.7,"hi":54.0,"lo":27.75,"liq":786262,"cap":24394121562,"lvl":3,"t":"1"},{"s":"VRSB","i":"RU000A0DPG67","n":"ТНСэнВорон","nm":"ТНС энерго Воронеж ПАО ао","c":"oth","p":157.0,"chg":0.64,"b1":193.5,"b3":247.0,"b6":297.0,"b12":356.5,"vol":37.1,"hi":391.0,"lo":156.0,"liq":782822,"cap":8956088328,"lvl":3,"t":"1"},{"s":"MFGS","i":"RU0009011126","n":"Мегион-ао","nm":"ао \"Славнефть-Мегионнефтегаз\"","c":"oth","p":261.0,"chg":-3.69,"b1":285.0,"b3":307.0,"b6":259.0,"b12":358.0,"vol":77.4,"hi":729.0,"lo":242.0,"liq":752271,"cap":25863423300,"lvl":3,"t":"1"},{"s":"MGTS","i":"RU0009036461","n":"МГТС-5ао","nm":"ПАО \"МГТС\" ао (5 в)","c":"oth","p":1416.0,"chg":-1.67,"b1":1348.0,"b3":1502.0,"b6":1188.0,"b12":1080.0,"vol":49.8,"hi":1756.0,"lo":1054.0,"liq":709057,"cap":113983513930,"lvl":3,"t":"1"},{"s":"WTCMP","i":"RU0008137088","n":"ЦМТ ап","nm":"\"Центр междун. торговли\"ПАО ап","c":"oth","p":12.24,"chg":-0.65,"b1":12.1,"b3":13.02,"b6":11.92,"b12":11.92,"vol":28.4,"hi":14.8,"lo":11.0,"liq":704876,"cap":1989360000,"lvl":3,"t":"2"},{"s":"TORS","i":"RU000A0ETZF2","n":"РСТомск ао","nm":"ао ПАО \"Россети Томск\"","c":"oth","p":0.64,"chg":1.91,"b1":0.704,"b3":0.768,"b6":0.636,"b12":0.64,"vol":48.3,"hi":1.05,"lo":0.59,"liq":702617,"cap":2398530184,"lvl":3,"t":"1"},{"s":"KROTP","i":"RU0008913868","n":"КрасОкт-1п","nm":"КрасныйОктябрь-1п","c":"oth","p":508.0,"chg":3.46,"b1":527.0,"b3":503.0,"b6":401.0,"b12":614.0,"vol":40.8,"hi":704.0,"lo":383.0,"liq":701884,"cap":762341833,"lvl":3,"t":"2"},{"s":"CHMK","i":"RU0007665170","n":"ЧМК ао","nm":"\"ЧМК\" ПАО ао","c":"oth","p":2950.0,"chg":-1.17,"b1":3435.0,"b3":3240.0,"b6":3090.0,"b12":4405.0,"vol":40.3,"hi":4705.0,"lo":2705.0,"liq":694988,"cap":9327796750,"lvl":3,"t":"1"},{"s":"KCHE","i":"RU0006753498","n":"КамчатЭ ао","nm":"Камчатскэнерго ПАО ао","c":"oth","p":0.355,"chg":-1.93,"b1":0.385,"b3":0.58,"b6":0.284,"b12":0.431,"vol":56.6,"hi":0.69,"lo":0.25,"liq":688204,"cap":21685520468,"lvl":3,"t":"1"},{"s":"GAZAP","i":"RU000A0ZYHF5","n":"ГАЗ ап","nm":"ГАЗ ПАО ап","c":"oth","p":264.5,"chg":-0.19,"b1":320.0,"b3":312.0,"b6":343.0,"b12":382.0,"vol":42.6,"hi":512.5,"lo":257.0,"liq":683695,"cap":384450750,"lvl":3,"t":"2"},{"s":"VEON-RX","i":"BMG9349W1038","n":"VEON","nm":"VEON Ltd. ORD SHS","c":"oth","p":77.3,"chg":0.65,"b1":86.0,"b3":69.4,"b6":51.2,"b12":74.3,"vol":43.0,"hi":92.9,"lo":46.8,"liq":675754,"cap":133983159146,"lvl":3,"t":"1"},{"s":"APRI","i":"RU000A108LJ5","n":"АПРИ","nm":"АПРИ","c":"oth","p":13.68,"chg":-3.87,"b1":12.71,"b3":15.75,"b6":16.73,"b12":13.628,"vol":40.4,"hi":18.62,"lo":12.71,"liq":673278,"cap":14723797664,"lvl":3,"t":"1"},{"s":"YKEN","i":"RU0009257075","n":"Якутскэнрг","nm":"АК \"Якутскэнерго\" (ПАО) ао","c":"oth","p":0.295,"chg":-0.67,"b1":0.351,"b3":0.441,"b6":0.297,"b12":0.422,"vol":50.5,"hi":0.5,"lo":0.24,"liq":663400,"cap":3280452739,"lvl":3,"t":"1"},{"s":"SARE","i":"RU0009100754","n":"СаратЭн-ао","nm":"Саратовэнерго(ПАО)-ао","c":"oth","p":0.72,"chg":1.98,"b1":0.702,"b3":0.85,"b6":0.715,"b12":0.54,"vol":58.5,"hi":1.12,"lo":0.51,"liq":648670,"cap":3536948053,"lvl":3,"t":"1"},{"s":"ROST","i":"RU000A0JP922","n":"РОСИНТЕРао","nm":"РОСИНТЕР РЕСТОРАНТС (ПАО)","c":"oth","p":58.0,"chg":-1.02,"b1":66.0,"b3":67.6,"b6":71.2,"b12":99.8,"vol":56.1,"hi":109.4,"lo":54.8,"liq":648558,"cap":935926172,"lvl":3,"t":"1"},{"s":"ZILL","i":"RU0009086193","n":"ЗИЛ ао","nm":"Завод им. И.А.Лихачева ПАО ао","c":"oth","p":5100.0,"chg":2.1,"b1":5025.0,"b3":4780.0,"b6":4470.0,"b12":4195.0,"vol":31.5,"hi":5515.0,"lo":4105.0,"liq":634800,"cap":13379608860,"lvl":3,"t":"1"},{"s":"UTAR","i":"RU0007661385","n":"ЮТэйр ао","nm":"Авиакомпания \"ЮТэйр\" (ПАО) ао","c":"oth","p":8.21,"chg":1.11,"b1":8.47,"b3":8.52,"b6":7.92,"b12":11.02,"vol":34.6,"hi":12.46,"lo":7.68,"liq":632702,"cap":64827172030,"lvl":3,"t":"1"},{"s":"TASBP","i":"RU000A0D8NH6","n":"ТамбЭнСб-п","nm":"ап\"Тамбов.энергсбыт.комп.\"ПАО","c":"oth","p":0.69,"chg":-1.43,"b1":0.858,"b3":0.878,"b6":0.844,"b12":0.954,"vol":42.1,"hi":1.19,"lo":0.69,"liq":626850,"cap":148649688,"lvl":3,"t":"2"},{"s":"SLEN","i":"RU0009280465","n":"Сахэнер ао","nm":"ПАО \"Сахалинэнерго\" ао","c":"oth","p":2.685,"chg":0.56,"b1":3.285,"b3":3.255,"b6":2.97,"b12":3.175,"vol":46.0,"hi":3.81,"lo":2.16,"liq":608760,"cap":6263946564,"lvl":3,"t":"1"},{"s":"UNKL","i":"RU0004887991","n":"ЮУНК ао","nm":"Южно-Уральский никел. комб. ао","c":"oth","p":2990.0,"chg":-1.32,"b1":3310.0,"b3":3090.0,"b6":2930.0,"b12":4520.0,"vol":38.8,"hi":5220.0,"lo":2520.0,"liq":576912,"cap":1805208370,"lvl":3,"t":"1"},{"s":"NSVZ","i":"RU000A0JQLB6","n":"iНаукаСвяз","nm":"Наука-Связь ПАО ао","c":"inn","p":192.5,"chg":-0.52,"b1":193.0,"b3":190.0,"b6":264.0,"b12":257.5,"vol":49.6,"hi":327.5,"lo":184.5,"liq":546847,"cap":3030401466,"lvl":3,"t":"1"},{"s":"BLNG","i":"RU000A0J2QG8","n":"Белон ао","nm":"Белон ОАО ао","c":"oth","p":6.97,"chg":1.9,"b1":7.92,"b3":7.56,"b6":7.32,"b12":12.19,"vol":42.1,"hi":12.92,"lo":5.89,"liq":532780,"cap":7900500000,"lvl":3,"t":"1"},{"s":"URKZ","i":"RU000A0JPFY2","n":"УрКузница","nm":"ПАО \"Уральская кузница\" ао","c":"oth","p":199.4,"chg":-0.2,"b1":221.6,"b3":185.0,"b6":211.8,"b12":270.0,"vol":50.8,"hi":308.0,"lo":181.8,"liq":529425,"cap":10922354340,"lvl":3,"t":"1"},{"s":"CHKZ","i":"RU000A0JNST0","n":"ЧКПЗ ао","nm":"\"ЧКПЗ\" ПАО ао","c":"oth","p":10750.0,"chg":0.94,"b1":14050.0,"b3":16500.0,"b6":14700.0,"b12":16450.0,"vol":35.3,"hi":18350.0,"lo":10650.0,"liq":525902,"cap":6332278800,"lvl":3,"t":"1"},{"s":"YRSBP","i":"RU000A0D88B3","n":"ТНСэнЯр-п","nm":"ТНС энерго Ярославль ПАО ап","c":"oth","p":174.5,"chg":-2.79,"b1":189.0,"b3":188.5,"b6":193.5,"b12":190.5,"vol":35.7,"hi":215.5,"lo":155.5,"liq":495028,"cap":795541980,"lvl":3,"t":"2"},{"s":"RTSBP","i":"RU000A0D8PC2","n":"ТНСэнРст-п","nm":"ТНС энерго Ростов. ПАО ап","c":"oth","p":1.222,"chg":0.49,"b1":1.362,"b3":1.206,"b6":1.1,"b12":1.486,"vol":47.4,"hi":1.76,"lo":1.01,"liq":487701,"cap":1127547978,"lvl":3,"t":"2"},{"s":"TUZA","i":"RU000A0HL7A2","n":"ТЗА ао","nm":"Туймаз. завод автобетоновозов","c":"oth","p":82.8,"chg":0.73,"b1":96.2,"b3":87.2,"b6":95.8,"b12":126.0,"vol":37.2,"hi":134.0,"lo":76.4,"liq":479562,"cap":682260000,"lvl":3,"t":"1"},{"s":"SVETP","i":"RU000A1005A9","n":"Светофор п","nm":"Светофор Групп ап","c":"oth","p":14.1,"chg":-0.35,"b1":14.85,"b3":14.9,"b6":17.05,"b12":35.6,"vol":44.1,"hi":35.9,"lo":11.75,"liq":453477,"cap":34989150,"lvl":3,"t":"2"},{"s":"PRFN","i":"RU000A0JNXF9","n":"ТЕПЛАНТ ао","nm":"ТЕПЛАНТ восток (ПАО) ао","c":"oth","p":2.38,"chg":0.0,"b1":2.958,"b3":3.004,"b6":2.63,"b12":3.902,"vol":41.9,"hi":4.78,"lo":2.31,"liq":427385,"cap":2015243030,"lvl":3,"t":"1"},{"s":"MISB","i":"RU000A0D8K33","n":"ТНСэнМарЭл","nm":"ТНС энерго Марий Эл ПАО ао","c":"oth","p":47.4,"chg":0.21,"b1":48.1,"b3":51.0,"b6":39.0,"b12":59.4,"vol":47.5,"hi":61.0,"lo":34.2,"liq":426836,"cap":5775584772,"lvl":3,"t":"1"},{"s":"VRSBP","i":"RU000A0DPG75","n":"ТНСэнВор-п","nm":"ТНС энерго Воронеж ПАО ап","c":"oth","p":118.4,"chg":1.72,"b1":127.4,"b3":119.2,"b6":125.0,"b12":141.4,"vol":37.6,"hi":171.0,"lo":100.4,"liq":419486,"cap":2246001360,"lvl":3,"t":"2"},{"s":"MISBP","i":"RU000A0D8K41","n":"ТНСэМаЭл-п","nm":"ТНС энерго Марий Эл ПАО ап","c":"oth","p":42.6,"chg":-0.93,"b1":46.7,"b3":49.3,"b6":44.2,"b12":50.8,"vol":35.2,"hi":59.7,"lo":36.0,"liq":414823,"cap":451654128,"lvl":3,"t":"2"},{"s":"BISVP","i":"RU0009100176","n":"БашИнСв ап","nm":"Башинформсвязь(ПАО) ап","c":"oth","p":10.17,"chg":-1.26,"b1":10.54,"b3":9.96,"b6":9.95,"b12":9.42,"vol":30.6,"hi":12.23,"lo":8.41,"liq":395960,"cap":365992532,"lvl":3,"t":"2"},{"s":"TNSE","i":"RU000A0JUCQ5","n":"ТНСэнрг ао","nm":"ПАО ГК \"ТНС энерго\" ао","c":"oth","p":3425.0,"chg":2.24,"b1":3485.0,"b3":3615.0,"b6":2935.0,"b12":3380.0,"vol":45.5,"hi":4170.0,"lo":2620.0,"liq":394907,"cap":45993624235,"lvl":3,"t":"1"},{"s":"KBSB","i":"RU000A0JNJ11","n":"ТНСэКубань","nm":"ТНС энерго Кубань ПАО ао","c":"oth","p":952.0,"chg":-0.42,"b1":1010.0,"b3":864.0,"b6":813.0,"b12":799.0,"vol":37.5,"hi":1041.0,"lo":691.0,"liq":394745,"cap":17011706880,"lvl":3,"t":"1"},{"s":"CNTL","i":"RU0007665147","n":"Телеграф","nm":"\"Центральный Телеграф\" ПАО ао","c":"oth","p":7.22,"chg":-1.1,"b1":8.16,"b3":8.04,"b6":8.2,"b12":9.44,"vol":21.1,"hi":9.62,"lo":7.12,"liq":382492,"cap":1189755720,"lvl":3,"t":"1"},{"s":"KOGK","i":"RU0002155359","n":"КоршГОК ао","nm":"Коршуновский ГОК ПАО ао","c":"oth","p":223.0,"chg":0.0,"b1":261.6,"b3":226.8,"b6":217.8,"b12":318.1,"vol":47.6,"hi":355.8,"lo":192.0,"liq":381885,"cap":5582812320,"lvl":3,"t":"1"},{"s":"VGSBP","i":"RU000A0D8L57","n":"ВолгЭнСб-п","nm":"\"Волгоград.энергосбыткомп\" ПАО","c":"oth","p":9.4,"chg":1.08,"b1":10.45,"b3":11.7,"b6":10.25,"b12":12.05,"vol":38.8,"hi":15.65,"lo":9.3,"liq":362626,"cap":760716816,"lvl":3,"t":"2"},{"s":"CHGZ","i":"RU0009082291","n":"РН-ЗапСиб","nm":"РН-Западная Сибирь ПАО ао","c":"oth","p":89.4,"chg":-0.67,"b1":104.4,"b3":117.0,"b6":83.8,"b12":76.0,"vol":92.7,"hi":261.6,"lo":73.2,"liq":362518,"cap":2404073516,"lvl":3,"t":"1"},{"s":"SAREP","i":"RU0009100762","n":"СаратЭн-ап","nm":"Саратовэнерго(ПАО)-ап","c":"oth","p":0.4065,"chg":-0.61,"b1":0.4125,"b3":0.432,"b6":0.401,"b12":0.3895,"vol":39.5,"hi":0.49,"lo":0.37,"liq":361523,"cap":607032954,"lvl":3,"t":"2"},{"s":"KRSB","i":"RU000A0HMLY1","n":"Красэсб ао","nm":"Красноярскэнергосбыт ао","c":"oth","p":19.14,"chg":0.63,"b1":19.98,"b3":19.98,"b6":19.34,"b12":21.46,"vol":24.9,"hi":24.98,"lo":18.8,"liq":361316,"cap":11575089265,"lvl":3,"t":"1"},{"s":"KRSBP","i":"RU000A0HMLZ8","n":"Красэсб ап","nm":"Красноярскэнергосбыт ап","c":"oth","p":19.4,"chg":0.94,"b1":20.08,"b3":20.48,"b6":20.42,"b12":22.08,"vol":31.4,"hi":26.34,"lo":18.96,"liq":358716,"cap":3295369896,"lvl":3,"t":"2"},{"s":"NFAZ","i":"RU0009115604","n":"НЕФАЗ","nm":"НЕФАЗ ПАО ао","c":"oth","p":168.0,"chg":0.9,"b1":188.0,"b3":200.5,"b6":170.0,"b12":283.5,"vol":44.3,"hi":292.5,"lo":151.0,"liq":342824,"cap":1366612320,"lvl":3,"t":"1"},{"s":"DIOD","i":"RU000A0JQWC1","n":"ЗаводДИОД","nm":"Завод ДИОД ПАО ао","c":"oth","p":6.95,"chg":5.46,"b1":7.87,"b3":7.78,"b6":7.16,"b12":10.25,"vol":43.0,"hi":14.03,"lo":6.22,"liq":342447,"cap":639585000,"lvl":3,"t":"1"},{"s":"VLHZ","i":"RU0007984761","n":"ВХЗ-ао","nm":"Владимирский химич.з-д(ПАО) ао","c":"oth","p":112.6,"chg":0.54,"b1":128.8,"b3":131.6,"b6":117.2,"b12":185.0,"vol":68.3,"hi":326.4,"lo":99.6,"liq":340369,"cap":565633365,"lvl":3,"t":"1"},{"s":"HIMCP","i":"RU0009099006","n":"Химпром ап","nm":"Химпром ПАО ап","c":"oth","p":11.46,"chg":2.32,"b1":13.98,"b3":13.84,"b6":12.06,"b12":19.96,"vol":36.0,"hi":23.98,"lo":11.04,"liq":329676,"cap":2659131635,"lvl":3,"t":"2"},{"s":"CNTLP","i":"RU0007665139","n":"Телеграф-п","nm":"\"Центральный Телеграф\" ПАО ап","c":"oth","p":3.89,"chg":0.26,"b1":4.25,"b3":4.43,"b6":4.14,"b12":6.0,"vol":28.2,"hi":6.24,"lo":3.64,"liq":325707,"cap":212693760,"lvl":3,"t":"2"},{"s":"YKENP","i":"RU0007796827","n":"Якутскэн-п","nm":"АК \"Якутскэнерго\" (ПАО) ап","c":"oth","p":0.224,"chg":-0.88,"b1":0.269,"b3":0.305,"b6":0.22,"b12":0.342,"vol":40.6,"hi":0.37,"lo":0.19,"liq":304378,"cap":309171349,"lvl":3,"t":"2"},{"s":"RDRB","i":"RU000A0JU6Q7","n":"РДБанк ао","nm":"РоссийскийДорож Банк ПАО ао","c":"oth","p":98.2,"chg":-0.2,"b1":101.0,"b3":98.8,"b6":106.6,"b12":123.0,"vol":26.7,"hi":126.5,"lo":98.0,"liq":294166,"cap":2688789483,"lvl":3,"t":"1"},{"s":"VGSB","i":"RU000A0D8L73","n":"ВолгЭнСб","nm":"\"Волгоград.энергосбыткомп\" ПАО","c":"oth","p":12.6,"chg":-1.18,"b1":13.3,"b3":16.65,"b6":12.2,"b12":12.45,"vol":44.4,"hi":17.65,"lo":10.85,"liq":291679,"cap":4186707142,"lvl":3,"t":"1"},{"s":"KMEZ","i":"RU0006753613","n":"КМЗ","nm":"Ковровский механический завод","c":"oth","p":1044.0,"chg":0.58,"b1":1126.0,"b3":1062.0,"b6":740.0,"b12":1184.0,"vol":43.1,"hi":1426.0,"lo":708.0,"liq":283172,"cap":3975417600,"lvl":3,"t":"1"},{"s":"WTCM","i":"RU0008137070","n":"ЦМТ ао","nm":"\"Центр междун. торговли\"ПАО ао","c":"oth","p":14.76,"chg":-0.14,"b1":14.64,"b3":15.24,"b6":12.64,"b12":13.78,"vol":29.2,"hi":17.5,"lo":11.98,"liq":281359,"cap":16136700000,"lvl":3,"t":"1"},{"s":"RTSB","i":"RU000A0D8PB4","n":"ТНСэнРст","nm":"ТНС энерго Ростов. ПАО ао","c":"oth","p":2.4,"chg":-1.84,"b1":2.695,"b3":2.835,"b6":2.505,"b12":3.375,"vol":42.8,"hi":3.9,"lo":2.1,"liq":273389,"cap":19468391399,"lvl":3,"t":"1"},{"s":"JNOSP","i":"RU0009101927","n":"Слав-ЯНОСп","nm":"Славнефть-ЯНОС (ПАО) ап","c":"oth","p":10.34,"chg":-0.39,"b1":11.84,"b3":12.16,"b6":10.26,"b12":9.44,"vol":87.9,"hi":25.88,"lo":9.18,"liq":272827,"cap":3239417261,"lvl":3,"t":"2"},{"s":"IGST","i":"RU0002155292","n":"Ижсталь2ао","nm":"Ижсталь ПАО ао 2в.","c":"oth","p":3480.0,"chg":-0.57,"b1":4060.0,"b3":4140.0,"b6":4100.0,"b12":4200.0,"vol":34.7,"hi":4780.0,"lo":3320.0,"liq":271757,"cap":2770522340,"lvl":3,"t":"1"},{"s":"YRSB","i":"RU000A0D8760","n":"ТНСэнЯр","nm":"ТНС энерго Ярославль ПАО ао","c":"oth","p":568.0,"chg":-6.89,"b1":622.0,"b3":678.0,"b6":616.0,"b12":802.0,"vol":43.1,"hi":862.0,"lo":484.0,"liq":254480,"cap":10011853056,"lvl":3,"t":"1"},{"s":"MRKK","i":"RU000A0JPPQ7","n":"Россети СК","nm":"Россети Сев. Кавказ ао","c":"oth","p":12.6,"chg":0.0,"b1":14.2,"b3":14.48,"b6":15.16,"b12":16.04,"vol":38.5,"hi":20.16,"lo":12.48,"liq":245527,"cap":88567630901,"lvl":3,"t":"1"},{"s":"PAZA","i":"RU0009083240","n":"ПавлАвт ао","nm":"Павловский автобус ПАО ао","c":"oth","p":6520.0,"chg":0.31,"b1":7800.0,"b3":8160.0,"b6":8060.0,"b12":9560.0,"vol":30.8,"hi":10440.0,"lo":6500.0,"liq":245253,"cap":10034585600,"lvl":3,"t":"1"},{"s":"MAGE","i":"RU0006758919","n":"МагадЭн ао","nm":"\"Магаданэнерго\" ПАО ао","c":"oth","p":2.165,"chg":-0.23,"b1":2.61,"b3":2.81,"b6":1.975,"b12":3.04,"vol":51.5,"hi":3.32,"lo":1.59,"liq":244016,"cap":1041316912,"lvl":3,"t":"1"},{"s":"NAUK","i":"RU000A0JRPX9","n":"iНПОНаука","nm":"НПО Наука ао","c":"inn","p":390.0,"chg":-0.13,"b1":411.0,"b3":415.5,"b6":514.0,"b12":474.0,"vol":47.0,"hi":676.0,"lo":390.0,"liq":230118,"cap":4586115500,"lvl":3,"t":"1"},{"s":"ARSA","i":"RU000A0JP0Q7","n":"Арсагера","nm":"УК Арсагера ПАО-ао","c":"oth","p":5.97,"chg":1.53,"b1":7.24,"b3":7.46,"b6":6.42,"b12":8.39,"vol":43.0,"hi":9.78,"lo":5.34,"liq":229128,"cap":739188475,"lvl":3,"t":"1"},{"s":"IGSTP","i":"RU0002155300","n":"Ижсталь ап","nm":"Ижсталь ПАО ап","c":"oth","p":2640.0,"chg":0.0,"b1":3060.0,"b3":2970.0,"b6":2800.0,"b12":3360.0,"vol":32.0,"hi":4090.0,"lo":2580.0,"liq":216555,"cap":701973300,"lvl":3,"t":"2"},{"s":"KCHEP","i":"RU0006753480","n":"КамчатЭ ап","nm":"Камчатскэнерго ПАО ап","c":"oth","p":0.8,"chg":0.0,"b1":0.795,"b3":1.245,"b6":0.555,"b12":0.78,"vol":51.3,"hi":1.34,"lo":0.52,"liq":211531,"cap":152856813,"lvl":3,"t":"2"},{"s":"TASB","i":"RU000A0D8NG8","n":"ТамбЭнСб","nm":"ао\"Тамбов.энергсбыт.комп.\"ПАО","c":"oth","p":1.12,"chg":-0.71,"b1":1.364,"b3":1.412,"b6":1.372,"b12":1.4,"vol":56.1,"hi":2.31,"lo":1.06,"liq":199610,"cap":1663325699,"lvl":3,"t":"1"},{"s":"ZVEZ","i":"RU0009091300","n":"ЗВЕЗДА ао","nm":"ЗВЕЗДА ПАО ао","c":"oth","p":4.27,"chg":0.23,"b1":5.16,"b3":6.02,"b6":4.48,"b12":6.9,"vol":50.2,"hi":8.54,"lo":3.7,"liq":190839,"cap":2366106221,"lvl":3,"t":"1"},{"s":"KFBA","i":"RU000A0DJ9B4","n":"ИНГРАД ао","nm":"ИНГРАД ПАО ао","c":"oth","p":1485.0,"chg":1.37,"b1":1585.0,"b3":1615.0,"b6":1730.0,"b12":1712.0,"vol":26.9,"hi":1885.0,"lo":1430.0,"liq":186123,"cap":62449501395,"lvl":3,"t":"1"},{"s":"TGKBP","i":"RU000A0JNGT5","n":"ТГК-2 ап","nm":"ап ПАО \"ТГК-2\"","c":"oth","p":0.0062,"chg":-0.65,"b1":0.0071,"b3":0.0072,"b6":0.0065,"b12":0.0091,"vol":43.6,"hi":0.01,"lo":0.01,"liq":185590,"cap":102468314,"lvl":3,"t":"2"},{"s":"RTGZ","i":"RU000A0JPG04","n":"ГР Ростов","nm":"Газпром газорасп Р-н-Д ПАО ао","c":"oth","p":30800.0,"chg":0.65,"b1":34000.0,"b3":34400.0,"b6":33400.0,"b12":43000.0,"vol":34.1,"hi":48200.0,"lo":28800.0,"liq":177629,"cap":3703422800,"lvl":3,"t":"1"},{"s":"MAGEP","i":"RU0006758893","n":"МагадЭн ап","nm":"\"Магаданэнерго\" ПАО ап","c":"oth","p":1.95,"chg":-1.27,"b1":2.25,"b3":2.495,"b6":1.82,"b12":2.14,"vol":52.4,"hi":2.81,"lo":1.34,"liq":175644,"cap":288433043,"lvl":3,"t":"2"},{"s":"PRMB","i":"RU000A0DPNQ5","n":"Приморье","nm":"АКБ \"Приморье\" ао","c":"oth","p":13800.0,"chg":0.0,"b1":16800.0,"b3":17800.0,"b6":19400.0,"b12":25800.0,"vol":34.8,"hi":31800.0,"lo":13800.0,"liq":148829,"cap":3450000000,"lvl":3,"t":"1"},{"s":"VSYDP","i":"RU0006334380","n":"ВыбСудЗ ап","nm":"Выборгский Суд.Завод ПАО ап","c":"oth","p":6300.0,"chg":0.0,"b1":6900.0,"b3":8700.0,"b6":6450.0,"b12":7800.0,"vol":56.0,"hi":9800.0,"lo":4450.0,"liq":143140,"cap":326585700,"lvl":3,"t":"2"},{"s":"TORSP","i":"RU000A0ETZM8","n":"РСТомск ап","nm":"ап ПАО \"Россети Томск\"","c":"oth","p":0.469,"chg":-1.47,"b1":0.495,"b3":0.526,"b6":0.532,"b12":0.466,"vol":43.4,"hi":0.7,"lo":0.45,"liq":138546,"cap":269892324,"lvl":3,"t":"2"},{"s":"KUZB","i":"RU000A0JSQ66","n":"КузнецкийБ","nm":"Банк \"Кузнецкий\" ПАО ао","c":"oth","p":0.0242,"chg":0.42,"b1":0.025,"b3":0.0256,"b6":0.0272,"b12":0.035,"vol":28.4,"hi":0.04,"lo":0.02,"liq":130882,"cap":536708257,"lvl":3,"t":"1"},{"s":"KGKCP","i":"RU000A0JP138","n":"КурганГКап","nm":"Курганская генер. комп. ПАО ап","c":"oth","p":35.4,"chg":2.91,"b1":37.2,"b3":37.6,"b6":51.2,"b12":51.2,"vol":35.5,"hi":51.2,"lo":33.2,"liq":109184,"cap":515271262,"lvl":3,"t":"2"},{"s":"OMZZP","i":"RU0009090559","n":"ОМЗ-ап","nm":"ап\"Объединён.  маш. заводы\"","c":"oth","p":8280.0,"chg":-0.96,"b1":8900.0,"b3":10580.0,"b6":9940.0,"b12":11980.0,"vol":37.7,"hi":13480.0,"lo":7980.0,"liq":88081,"cap":22770000000,"lvl":3,"t":"2"},{"s":"KGKC","i":"RU000A0JP120","n":"КурганГКао","nm":"Курганская генер.комп.ПАО ао","c":"oth","p":31.8,"chg":3.25,"b1":36.0,"b3":38.2,"b6":43.2,"b12":43.2,"vol":29.0,"hi":43.2,"lo":30.8,"liq":72061,"cap":3894018311,"lvl":3,"t":"1"},{"s":"KRKOP","i":"RU0009098131","n":"ТКЗКК ап","nm":"ТКЗ Красный котельщик ПАО ап","c":"oth","p":10.92,"chg":1.87,"b1":12.52,"b3":13.0,"b6":10.9,"b12":13.74,"vol":45.0,"hi":15.68,"lo":8.7,"liq":71347,"cap":777680840,"lvl":3,"t":"2"},{"s":"NNSBP","i":"RU000A0ET5B9","n":"ТНСэнНН ап","nm":"ТНС энерго Нижний Новг.ПАО ап","c":"oth","p":1164.0,"chg":0.69,"b1":1268.0,"b3":1256.0,"b6":1198.0,"b12":1346.0,"vol":38.4,"hi":1572.0,"lo":1000.0,"liq":66557,"cap":1237927968,"lvl":3,"t":"2"},{"s":"GAZC","i":"RU000A0JQG86","n":"ГАЗКОН-ао","nm":"ГАЗКОН (ПАО) ао","c":"oth","p":659.0,"chg":0.0,"b1":659.0,"b3":659.0,"b6":659.0,"b12":659.0,"vol":0.0,"hi":659.0,"lo":659.0,"liq":0,"cap":148526475059,"lvl":3,"t":"1"},{"s":"GAZS","i":"RU000A0JQG78","n":"ГАЗ-сервис","nm":"ГАЗ-сервис (ПАО) ао","c":"oth","p":839.0,"chg":0.0,"b1":839.0,"b3":839.0,"b6":839.0,"b12":839.0,"vol":0.0,"hi":839.0,"lo":839.0,"liq":0,"cap":173261023313,"lvl":3,"t":"1"},{"s":"GAZT","i":"RU000A0JS199","n":"ГАЗ-Тек ао","nm":"ГАЗ-Тек ПАО ао","c":"oth","p":1739.0,"chg":0.0,"b1":1739.0,"b3":1739.0,"b6":1739.0,"b12":1739.0,"vol":0.0,"hi":1739.0,"lo":1739.0,"liq":0,"cap":819813813700,"lvl":3,"t":"1"},{"s":"MGNZ","i":"RU0009100911","n":"СМЗ-ао","nm":"Соликамский магн.завод(ОАО)ао","c":"oth","p":7440.0,"chg":0.0,"b1":7440.0,"b3":7440.0,"b6":7440.0,"b12":7440.0,"vol":0.0,"hi":7440.0,"lo":7440.0,"liq":0,"cap":2963143680,"lvl":3,"t":"1"}]};
+const $=id=>document.getElementById(id);
+const SECTORS=[['oil','Нефть и газ','Нефть и газ'],['fin','Финансы','Финансы'],['tel','Телеком','Телеком'],['con','Потребительский','Потреб.'],['chm','Химия','Химия'],['met','Металлы и добыча','Металлы'],['el','Электроэнергетика','Энергет.'],['trn','Транспорт','Транспорт'],['inn','Инновации','Инновации'],['oth','Прочие','Прочие']];
+const CLS=SECTORS.map(s=>s[0]),CNAME={},CSHORT={};
+for(const [id,nm,sh] of SECTORS){CNAME[id]=nm;CSHORT[id]=sh}
+const LIGHT=new Set(['chm','inn']);
+const PERIODS=[['1','1 мес'],['3','3 мес'],['6','6 мес'],['12','12 мес']];
+const PLABEL={'1':'месяц','3':'3 месяца','6':'6 месяцев','12':'12 месяцев'};
+const SIZES=[['any','Любая'],['s','до 10 млрд'],['m','10–100 млрд'],['l','от 100 млрд']];
+const K=15,KMIN=8,POOL_LIQ=1e6;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=1)=>v==null||!Number.isFinite(v)?'—':v.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>v==null||!Number.isFinite(v)?'—':(Math.abs(v)>=1000?nf(v,0):nf(v,d))+'%';
+const sgn=v=>v==null?'—':(v>0?'+':v<0?'−':'')+nf(Math.abs(v),Math.abs(v)>=100?0:1);
+const money=v=>v==null?'—':v>=1e12?nf(v/1e12,2)+' трлн ₽':v>=1e9?nf(v/1e9,1)+' млрд ₽':v>=1e6?nf(v/1e6,1)+' млн ₽':v>=1e3?nf(v/1e3,0)+' тыс. ₽':nf(v,0)+' ₽';
+const capShort=v=>v>=1e12?nf(v/1e12,0)+' трлн':v>=1e9?nf(v/1e9,0)+' млрд':nf(v/1e6,0)+' млн';
+const pf=v=>v==null?'—':nf(v,v<1?4:v<10?3:2);
+const chgTxt=v=>v==null?'—':(v>0?'+':'')+nf(v,2)+'%';
+const ru=s=>/^\d{4}-\d\d-\d\d/.test(s||'')&&!s.startsWith('0000')?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const plur=(n,a,b,c)=>n+' '+(n%100>10&&n%100<20?c:n%10===1?a:n%10>1&&n%10<5?b:c);
+const issues=n=>plur(n,'акция','акции','акций');
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const quant=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=p*(s.length-1),l=Math.floor(i);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(i-l)};
+const num=v=>{if(v==null||v==='')return null;const n=+String(v).replace(',','.');return Number.isFinite(n)?n:null};
+const badge=(r,c)=>`<span class="badge ${LIGHT.has(c)?'lt':''}" style="--c:var(--${c})">${esc(r)}</span>`;
+const store={get(k){try{return JSON.parse(localStorage.getItem('stock-peers.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('stock-peers.'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- состояние ---------- */
+const fresh=()=>({cls:[...CLS],per:'12',size:'any',liq:'1e7',q:'',view:'ladder',sort:'liq',desc:true});
+const S=Object.assign(fresh(),store.get('ui')||{});S.q='';S.cls=(S.cls||[]).filter(c=>CLS.includes(c));if(!S.cls.length)S.cls=[...CLS];
+if(!PERIODS.some(p=>p[0]===S.per))S.per='12';
+if(!SIZES.some(x=>x[0]===S.size))S.size='any';
+let stars=new Set(store.get('stars')||[]),tab='all',sel=null,hover=null;const PAGE=innerWidth<700?15:40;let limit=PAGE;
+let D={stocks:[],by:new Map(),pool:{},live:false,time:'',date:''},shown=[],pos=new Map(),els=new Map();
+
+/* ---------- данные ---------- */
+function ret(b,per){const base=b['b'+per];if(b.p==null||!base||base<=0)return null;return (b.p/base-1)*100}
+function near(pool,cap,self){
+ if(!pool||!pool.length||!cap||cap<=0)return null;
+ const lc=Math.log(cap);
+ const a=pool.filter(p=>p!==self&&p.cap>0).sort((x,y)=>Math.abs(Math.log(x.cap)-lc)-Math.abs(Math.log(y.cap)-lc)).slice(0,K);
+ return a.length>=KMIN?a:null;
+}
+function computeStats(){
+ const per=S.per;
+ for(const b of D.stocks){b.y=ret(b,per);b.ri=CLS.indexOf(b.c)}
+ const pool={};
+ for(const b of D.stocks)if(b.c!=='oth'&&b.liq>=POOL_LIQ&&b.y!=null)(pool[b.c]??=[]).push(b);
+ for(const b of D.stocks){
+  b.peers=b.c==='oth'?null:near(pool[b.c],b.cap,b);
+  b.fair=b.peers?median(b.peers.map(p=>p.y)):null;
+  b.dev=b.fair==null||b.y==null?null:b.y-b.fair;
+  b.rank=b.dev==null?null:b.peers.filter(p=>p.y<b.y).length/b.peers.length;
+ }
+ D.pool=pool;
+}
+function builtin(){
+ const stocks=SNAPSHOT.stocks.map(b=>({...b}));
+ D={stocks,by:new Map(stocks.map(b=>[b.s,b])),pool:{},live:false,time:SNAPSHOT.sourceTime||'',date:SNAPSHOT.asOf||''};
+}
+const MOEX='https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json?iss.meta=off&iss.only=securities,marketdata&securities.columns=SECID,SHORTNAME,SECNAME,ISIN,SECTYPE,STATUS,LISTLEVEL,PREVPRICE&marketdata.columns=SECID,LAST,LCURRENTPRICE,MARKETPRICE,LASTCHANGEPRCNT,VALTODAY_RUR,ISSUECAPITALIZATION,UPDATETIME';
+async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),14000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function parseMoex(j){
+ const rows=b=>b.data.map(r=>Object.fromEntries(b.columns.map((c,i)=>[c,r[i]])));
+ const md=new Map(rows(j.marketdata).map(r=>[r.SECID,r])),out=new Map();let time='';
+ for(const s of rows(j.securities)){
+  if(s.SECTYPE!=='1'&&s.SECTYPE!=='2')continue;
+  if(s.STATUS!=='A')continue;
+  const m=md.get(s.SECID);if(!m)continue;
+  if(m.UPDATETIME>time)time=m.UPDATETIME;
+  const p=[m.LAST,m.LCURRENTPRICE,m.MARKETPRICE].map(num).find(v=>v>0);
+  if(!p)continue;
+  out.set(s.SECID,{p,chg:num(m.LASTCHANGEPRCNT),cap:num(m.ISSUECAPITALIZATION)||0});
+ }
+ return {out,time};
+}
+let busy=false;
+async function refresh(manual){
+ if(busy)return;busy=true;$('refresh').disabled=true;if(manual)status('Обновляю…');
+ try{
+  const m=parseMoex(await get(MOEX));
+  if(m.out.size<50)throw Error('мало данных');
+  const stocks=D.stocks.map(b=>{const l=m.out.get(b.s);if(!l)return b;return {...b,p:l.p,chg:l.chg!=null?l.chg:b.chg,cap:l.cap>0?l.cap:b.cap}});
+  D.stocks=stocks;D.by=new Map(stocks.map(b=>[b.s,b]));D.live=true;D.time=m.time;D.date='';
+  status();render();
+ }catch(e){status(null,true)}
+ finally{busy=false;$('refresh').disabled=false}
+}
+function status(t,fail){
+ $('status').innerHTML=t?esc(t):D.live?`<b>Мосбиржа, ${esc(D.time.slice(0,5))} МСК</b>${fail?' · обновить не удалось':''}`:`<b>Снимок от ${ru(D.date)}, ${esc(D.time.slice(0,5))} МСК</b>${fail?' · Мосбиржа недоступна':''}`;
+}
+
+/* ---------- фильтр ---------- */
+const nq=s=>String(s??'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+const hay=b=>nq(b.n+' '+b.nm+' '+b.i+' '+b.s+' '+CNAME[b.c]);
+const sizeOk=b=>S.size==='any'||(S.size==='s'&&b.cap<1e10)||(S.size==='m'&&b.cap>=1e10&&b.cap<1e11)||(S.size==='l'&&b.cap>=1e11);
+const baseMatch=b=>S.cls.includes(b.c)&&sizeOk(b)&&b.liq>=+S.liq;
+const matches=b=>S.q?hay(b).includes(S.q):baseMatch(b);
+const seg=(id,arr,cur)=>{$(id).innerHTML=arr.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')};
+function controls(){
+ $('chips').innerHTML=CLS.map(c=>`<button class="chip ${LIGHT.has(c)?'lt':''}" style="--c:var(--${c})" data-c="${c}" aria-pressed="${S.cls.includes(c)}">${CSHORT[c]||c}</button>`).join('');
+ seg('per',PERIODS,S.per);seg('size',SIZES,S.size);
+ seg('view',[['ladder','По секторам'],['curve','По капитализации']],S.view);
+ seg('tab',[['all','Все акции'],['stars','Избранное'+(stars.size?' · '+stars.size:'')]],tab);
+ $('liq').value=S.liq;if(document.activeElement!==$('q'))$('q').value=S.q;
+}
+
+/* ---------- график ---------- */
+const NS='http://www.w3.org/2000/svg';
+let G=null;
+function scaleY(ys,top,bot){
+ let lo=quant(ys,.02),hi=quant(ys,.98);
+ if(hi-lo<1)hi=lo+1;
+ const mn=Math.min(...ys),mx=Math.max(...ys);
+ if(mn<lo&&lo-mn<=(hi-lo)*.5)lo=mn;
+ if(mx>hi&&mx-hi<=(hi-lo)*.5)hi=mx;
+ const pad=(hi-lo)*.07;lo-=pad;hi+=pad;
+ const under=ys.some(y=>y<lo),over=ys.some(y=>y>hi),gT=over?46:0,gB=under?26:0;
+ const y0=bot-gB,y1=top+gT;
+ const f=v=>v>hi?top+14:v<lo?bot-9:y0-(v-lo)/(hi-lo)*(y0-y1);
+ const span=hi-lo;const st=[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>span/s<=8)||1000;
+ const ticks=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)ticks.push(Math.round(v*100)/100);
+ return {f,lo,hi,ticks,over,under,top,y1,y0,bot};
+}
+function chart(){
+ const W=Math.max(300,$('plot').clientWidth),small=W<620,H=small?430:Math.max(470,Math.min(620,innerHeight-330));
+ $('svg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('svg').style.height=H+'px';
+ pos=new Map();$('empty').hidden=!!shown.length;
+ const L=small?36:46,R=small?4:12;let back='',front='';
+ if(shown.length){
+  const Y=scaleY(shown.map(b=>b.y),S.view==='ladder'?60:14,H-(S.view==='ladder'?8:34));
+  if(Y.over)back+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y.y1-8}" y2="${Y.y1-8}" stroke-dasharray="3 4"/><text class="ax" x="${L-8}" y="${Y.top+18}" text-anchor="end">&gt;${nf(Y.hi,0)}%</text>`;
+  if(Y.under)back+=`<text class="ax" x="${L-8}" y="${Y.bot-5}" text-anchor="end">&lt;${nf(Y.lo,0)}%</text>`;
+  for(const t of Y.ticks)back+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y.f(t)}" y2="${Y.f(t)}"/><text class="ax" x="${L-8}" y="${Y.f(t)+4}" text-anchor="end">${nf(t,t%1?1:0)}%</text>`;
+  [back,front]=S.view==='ladder'?ladder(W,H,L,R,Y,back,small):curve(W,H,L,R,Y,back,small);
+ }
+ $('back').innerHTML=back;G={front,W,H};
+ const live=new Set(shown.map(b=>b.s)),quick=!els.size;
+ $('plot').classList.toggle('quick',quick);
+ for(const b of shown){
+  let e=els.get(b.s);const p=pos.get(b.s);
+  if(!e){e=document.createElementNS(NS,'circle');e.setAttribute('class','dot');els.set(b.s,e);e.style.transform=`translate(${p.x}px,${p.y}px)`}
+  e.setAttribute('r',p.r);e.style.fill=`var(--${b.c})`;e.style.transform=`translate(${p.x}px,${p.y}px)`;
+ }
+ for(const [i,e] of els)if(!live.has(i)){e.remove();els.delete(i)}
+ $('dots').append(...[...shown].sort((a,b)=>pos.get(b.s).r-pos.get(a.s).r).map(b=>els.get(b.s)));
+ $('svg').setAttribute('aria-label',`${$('ctitle').textContent}. ${issues(shown.length)} на графике, те же данные в таблице ниже.`);
+ mark();
+}
+function pack(items,r,half,yOf){
+ const put=[];
+ for(const b of items.sort((a,z)=>a.y-z.y)){
+  const y=yOf(b);let near=put.filter(p=>Math.abs(p.y-y)<2*r),best=null;
+  for(const c of [0,...near.flatMap(p=>{const dx=Math.sqrt(Math.max(0,4.4*r*r-(p.y-y)**2));return [p.x-dx,p.x+dx]})])
+   if(Math.abs(c)<=half&&(best===null||Math.abs(c)<Math.abs(best))&&near.every(p=>(p.x-c)**2+(p.y-y)**2>=4*r*r-.5))best=c;
+  if(best===null)best=((put.length*.618034)%1*2-1)*half;
+  put.push({x:best,y,b});
+ }
+ return put;
+}
+function ladder(W,H,L,R,Y,back,small){
+ const cols=CLS.filter(c=>shown.some(b=>b.c===c)),g=Object.fromEntries(cols.map(c=>[c,shown.filter(b=>b.c===c)]));
+ const wt=cols.map(c=>Math.max(small?6:4,Math.sqrt(g[c].length))),sum=wt.reduce((a,b)=>a+b,0),inner=W-L-R;
+ const r=small?(shown.length>60?2.8:3.6):shown.length>140?3.8:shown.length>70?4.6:5.6;
+ let x=L,front='';
+ cols.forEach((c,i)=>{
+  const w=inner*wt[i]/sum,cx=x+w/2,a=g[c],half=Math.max(4,w/2-r-(small?1:7));
+  if(i)back+=`<line class="grid" x1="${x}" x2="${x}" y1="8" y2="${H-4}" opacity=".7"/>`;
+  back+=`<text class="colname" x="${cx}" y="16" text-anchor="middle" style="fill:var(--${c})">${CSHORT[c]||c}</text><text class="medt" x="${cx}" y="33" text-anchor="middle">${a.length<4?'':pct(median(a.map(b=>b.y)),small?0:1)}</text><text class="coln" x="${cx}" y="48" text-anchor="middle">${a.length}${small?'':' шт.'}</text>`;
+  const over=a.filter(b=>b.y>Y.hi),rest=a.filter(b=>b.y<=Y.hi);
+  const per=Math.max(1,Math.floor(half*2/(2.15*r))+1);
+  over.forEach((b,k)=>{const row=Math.floor(k/per),n=Math.min(per,over.length-row*per);pos.set(b.s,{x:cx+(k%per-(n-1)/2)*2.15*r,y:Y.top+8+Math.min(row*2.15*r,24),r})});
+  if(rest.length>=5&&c!=='oth'){
+   const ys=a.map(b=>b.y),q1=Y.f(quant(ys,.25)),q3=Y.f(quant(ys,.75)),m=median(ys);
+   if(m<=Y.hi){
+    const top=Math.max(Math.min(q1,q3),Y.over?Y.y1-6:0);
+    back+=`<rect x="${x+3}" y="${top}" width="${w-6}" height="${Math.max(3,Math.max(q1,q3)-top)}" rx="6" style="fill:var(--${c})" opacity=".15"/>`;
+    front+=`<line class="med" x1="${x+4}" x2="${x+w-4}" y1="${Y.f(m)}" y2="${Y.f(m)}" style="stroke:var(--ink)"/>`;
+   }
+  }
+  for(const p of pack(rest,r,half,b=>Y.f(b.y)))pos.set(p.b.s,{x:cx+p.x,y:p.y,r});
+  if(!small&&w>70){const t=[...rest].sort((p,q)=>q.y-p.y)[0];if(t&&t.dev!=null&&t.dev>15){const p=pos.get(t.s);front+=`<text class="lab" x="${cx}" y="${p.y-r-5}" text-anchor="middle">${esc(t.n)}</text>`}}
+  x+=w;
+ });
+ return [back,front];
+}
+function curve(W,H,L,R,Y,back,small){
+ const caps=shown.map(b=>b.cap>0?b.cap:0).filter(v=>v>0);
+ if(!caps.length)return [back,''];
+ const lo=Math.min(...caps),hi=Math.max(...caps),l0=Math.log10(lo),l1=Math.max(Math.log10(hi),l0+0.3);
+ const X=v=>{const t=(Math.log10(Math.max(v,lo))-l0)/Math.max(1e-9,l1-l0);return L+10+t*((W-R-12)-(L+10))};
+ for(let e=Math.floor(l0);e<=Math.ceil(l1);e++){const v=Math.pow(10,e);if(v<lo*.5||v>hi*1.5)continue;back+=`<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${Y.top}" y2="${Y.bot}"/><text class="ax" x="${X(v)}" y="${Y.bot+17}" text-anchor="middle">${capShort(v)}</text>`}
+ back+=`<text class="ax" x="${W-R-12}" y="${H-2}" text-anchor="end">капитализация</text>`;
+ let front='';
+ for(const c of S.cls){
+  const p=D.pool[c];if(!p||p.length<KMIN+1||c==='oth')continue;
+  const cps=p.map(b=>b.cap).filter(v=>v>0).sort((a,z)=>a-z);if(cps.length<KMIN+1)continue;
+  const a=Math.max(cps[0],lo),z=Math.min(cps.at(-2)||cps.at(-1),hi);if(z<=a)continue;
+  const pts=[];for(let i=0;i<=40;i++){const cap=a*Math.pow(z/a,i/40);const n=near(p,cap);if(!n)continue;pts.push([cap,median(n.map(b=>b.y))])}
+  if(pts.length<6)continue;
+  const sm=pts.map((q,i)=>{const w=pts.slice(Math.max(0,i-5),i+6);return [X(q[0]),Y.f(w.reduce((s,v)=>s+v[1],0)/w.length)]});
+  back+=`<path d="M${sm.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--${c})" opacity=".3"/>`;
+  const e=sm.at(-1);if(e)front+=`<text class="medt" x="${Math.min(e[0]+8,W-R-22)}" y="${e[1]+4}">${CSHORT[c]||c}</text>`;
+ }
+ const top=Math.max(...shown.map(b=>b.liq),1),rm=small?8:12;
+ for(const b of shown)pos.set(b.s,{x:X(b.cap>0?b.cap:1),y:Y.f(b.y),r:+(2.8+(rm-2.8)*Math.sqrt(Math.max(0,b.liq)/top)).toFixed(1)});
+ const used=[];let n=0;
+ for(const b of [...shown].sort((a,z)=>z.liq-a.liq)){
+  if(n>=(small?6:16))break;const p=pos.get(b.s),w=b.n.length*7.4,h=13;
+  for(const [bx,by] of [[p.x+p.r+4,p.y-6],[p.x-p.r-4-w,p.y-6],[p.x-w/2,p.y-p.r-16],[p.x-w/2,p.y+p.r+3]]){
+   if(bx<L||bx+w>W-R||by<Y.top||by+h>Y.bot)continue;
+   if(used.some(u=>bx<u[0]+u[2]+4&&bx+w+4>u[0]&&by<u[1]+h+1&&by+h+1>u[1]))continue;
+   used.push([bx,by,w]);front+=`<text class="lab" x="${bx}" y="${by+11}">${esc(b.n)}</text>`;n++;break;
+  }
+ }
+ return [back,front];
+}
+function mark(){
+ const b=sel&&D.by.get(sel),peers=b?.peers?new Set(b.peers.map(p=>p.s)):null;
+ for(const [i,e] of els)e.style.opacity=b?(i===sel||peers?.has(i)?1:.16):.92;
+ let f=b?'':G?.front||'';
+ for(const i of new Set([sel,hover]))if(i&&pos.has(i)){const p=pos.get(i),t=D.by.get(i);f+=`<circle class="ring" cx="${p.x}" cy="${p.y}" r="${p.r+3.5}"/>`;if(i===sel){const end=p.x>G.W-110;f+=`<text class="medt" x="${p.x+(end?-1:1)*(p.r+8)}" y="${p.y+4}" text-anchor="${end?'end':'start'}">${esc(t.n)}</text>`}}
+ $('front').innerHTML=f;
+}
+function at(e){
+ const r=$('svg').getBoundingClientRect(),x=(e.clientX-r.left)*(G.W/r.width),y=(e.clientY-r.top)*(G.H/r.height);let best=null,bd=e.pointerType==='touch'?26:16;
+ for(const [i,p] of pos){const d=Math.max(0,Math.hypot(p.x-x,p.y-y)-p.r);if(d<bd||(d===bd&&best&&p.r<pos.get(best).r)){bd=d;best=i}}
+ return best;
+}
+const devText=b=>b.dev==null?'сравнить не с чем':Math.abs(b.dev)<.05?'как у похожих':`на ${nf(Math.abs(b.dev),Math.abs(b.dev)>=100?0:1)} п.п. ${b.dev>0?'выше':'ниже'} похожих`;
+function tip(e,i){
+ const t=$('tip');if(!i){t.hidden=true;return}
+ const b=D.by.get(i),p=pos.get(i);
+ t.innerHTML=`<b>${esc(b.n)}</b> ${badge(CSHORT[b.c],b.c)}<br>${pct(b.y)} за ${PLABEL[S.per]}, ${devText(b)}<div>Капитализация ${money(b.cap)} · оборот ${money(b.liq)}/день</div>`;
+ t.hidden=false;const w=t.offsetWidth,h=t.offsetHeight;
+ t.style.left=Math.max(0,Math.min(G.W-w,p.x+w+18>G.W?p.x-w-14:p.x+14))+'px';t.style.top=(p.y-h-12<0?p.y+16:p.y-h-12)+'px';
+}
+
+/* ---------- боковая панель ---------- */
+function stats(){
+ const a=D.stocks.filter(b=>baseMatch(b)&&b.c!=='oth'&&b.y!=null);
+ return CLS.filter(c=>c!=='oth').map(c=>{const y=a.filter(b=>b.c===c).map(b=>b.y);return y.length?{c,n:y.length,m:median(y),a:quant(y,.25),b:quant(y,.75)}:null}).filter(Boolean);
+}
+function side(){
+ const el=$('side'),b=sel&&D.by.get(sel);el.classList.toggle('open',!!b);document.body.classList.toggle('sheet',!!b);
+ if(!b){
+  const s=stats();
+  const flat=s.flatMap(r=>[r.a,r.b]);
+  const mn=flat.length?Math.min(...flat):0,mx=flat.length?Math.max(...flat):1;
+  const lx=v=>mx>mn?Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100)):50;
+  el.innerHTML=`<h2>Что даёт каждый сектор</h2><p>Медиана и диапазон, в котором лежит средняя половина акций сектора, за ${PLABEL[S.per]}. Чем шире диапазон, тем меньше средняя цифра говорит о конкретной бумаге. «Прочие» — акции вне отраслевых индексов Мосбиржи.</p>
+  ${s.length?`<table class="rt"><thead><tr><th>Сектор</th><th>Медиана</th><th>Диапазон</th><th></th></tr></thead><tbody>${s.map(r=>`<tr data-c="${r.c}" title="Показать только ${CNAME[r.c]}"><td>${badge(CSHORT[r.c]||r.c,r.c)}</td><td><b>${pct(r.m)}</b></td><td>${r.n<4?'<span class="dim">мало данных</span>':nf(r.a,1)+'–'+pct(r.b,1)}</td><td>${r.n<4?'':`<div class="rng" style="--c:var(--${r.c})"><i style="left:${lx(r.a)}%;width:${Math.max(4,lx(r.b)-lx(r.a))}%"></i></div>`}</td></tr>`).join('')}</tbody></table>`:''}
+  <p style="margin-top:14px">Нажмите на точку или строку таблицы, чтобы увидеть акцию среди похожих по сектору и размеру.</p>`;
+  return;
+ }
+ const notes=[];
+ if(b.c==='oth')notes.push('Сектор не определён: бумаги нет в отраслевых индексах Мосбиржи, поэтому «похожих» для неё не подобрать.');
+ if(b.t==='2')notes.push('Привилегированная акция: обычно без голосующих прав, дивиденд фиксирован и выплачивается в первую очередь.');
+ if(b.lvl===3)notes.push('Третий уровень листинга: требования к раскрытию и ликвидности ниже — риск выше.');
+ if(b.vol!=null&&b.vol>=45)notes.push(`Высокая волатильность: около ${nf(b.vol,0)}% годовых. Цена может сильно колебаться за короткий срок.`);
+ if(b.liq<1e6)notes.push(`Торгуется мало, в среднем ${money(b.liq)} в день: крупную позицию быстро не купить и не продать.`);
+ if(b.dev!=null&&b.dev>20)notes.push('Рост сильно выше, чем у похожих по сектору и размеру: рынок закладывает будущий рост или разовую новость — проверьте отчётность и новости.');
+ if(b.dev!=null&&b.dev<-20)notes.push('Рост сильно ниже, чем у похожих по сектору и размеру: возможны проблемы компании или недооценка — проверьте отчётность и новости.');
+ if(b.y!=null&&b.y<-25)notes.push(`Цена за ${PLABEL[S.per]} снизилась на ${nf(Math.abs(b.y),0)}%.`);
+ if(b.y==null)notes.push('Недостаточно истории: бумага торгуется меньше выбранного периода.');
+ const minLiq=Math.max(1e6,Math.min(+S.liq,1e7));
+ const all=b.y==null||b.c==='oth'?[]:D.stocks.filter(a=>a!==b&&a.c===b.c&&a.y!=null&&a.y>=b.y&&(b.cap>0&&a.cap>0?Math.abs(Math.log(a.cap/b.cap))<=0.7:true)&&a.liq>=minLiq).sort((x,y)=>x.y-y.y),alt=all.slice(6);
+ el.innerHTML=`<div class="sh"><div class="grow" style="min-width:0"><h2>${esc(b.n)}</h2></div><button class="star" data-star="${b.s}" aria-pressed="${stars.has(b.s)}" aria-label="В избранное">${stars.has(b.s)?'★':'☆'}</button><button class="x" id="close" aria-label="Закрыть карточку">×</button></div>
+ <div style="margin-top:4px">${badge(CSHORT[b.c],b.c)} <span style="color:var(--mut);font-size:13px">${esc(CNAME[b.c])}${b.t==='2'?' · привилегированная':' · обыкновенная'} · ${esc(b.s)}</span></div>
+ <div class="big"><div><strong>${pct(b.y)}</strong>за ${PLABEL[S.per]}</div>${b.dev==null?'':`<div class="${b.dev>=0?'up':'down'}"><strong>${sgn(b.dev)}</strong>п.п. к похожим</div>`}</div>
+ ${b.dev==null?`<p>${b.c==='oth'?'Сектор не определён — сравнивать не с чем.':b.y==null?'Нет данных за выбранный период.':'Слишком мало похожих по сектору и размеру акций.'}</p>`:strip(b)}
+ ${notes.length?`<ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+ <dl><dt>Цена</dt><dd>${pf(b.p)} ₽</dd><dt>За день</dt><dd class="${b.chg>0?'up':b.chg<0?'down':''}">${chgTxt(b.chg)}</dd><dt>Капитализация</dt><dd>${money(b.cap)}</dd><dt>Оборот, среднее</dt><dd>${money(b.liq)} в день</dd><dt>Волатильность</dt><dd>${b.vol==null?'—':nf(b.vol,0)+'% годовых'}</dd><dt>За 12 месяцев</dt><dd>${b.lo!=null&&b.hi!=null?pf(b.lo)+' – '+pf(b.hi)+' ₽':'—'}</dd><dt>Листинг</dt><dd>${b.lvl||'—'} уровень</dd><dt>ISIN</dt><dd>${esc(b.i)}</dd><dt>Тикер</dt><dd>${esc(b.s)}</dd></dl>
+ <h3>Не хуже по росту и размеру</h3>
+ ${b.c==='oth'?'<p>Для бумаг вне отраслевых индексов подбор похожих невозможен.</p>':b.y==null?'<p>Нет данных за выбранный период.</p>':all.length?`<p style="margin-bottom:6px">Близкий размер (капитализация в пределах ±2 раз), нашлось ${all.length}, сначала с ближайшим ростом.</p>${(all.length>6?all.slice(0,6):all).map(a=>`<button class="alt" data-go="${a.s}">${badge(CSHORT[a.c],a.c)}<span>${esc(a.n)}<small>${money(a.cap)}${a.dev==null?'':' · '+sgn(a.dev)+' п.п. к похожим'}</small></span><b>${pct(a.y)}</b></button>`).join('')}`:'<p>На близком размере таких акций нет.</p>'}`;
+ el.scrollTop=0;
+}
+function strip(b){
+ const W=310,ys=b.peers.map(p=>p.y),mn=Math.min(...ys,b.y),mx=Math.max(...ys,b.y),pad=Math.max(1,(mx-mn)*.1),lo=mn-pad,hi=mx+pad;
+ const X=v=>8+(v-lo)/(hi-lo)*(W-16);
+ const less=b.peers.filter(p=>p.y<b.y).length,mx2=X(b.fair);
+ return `<svg class="strip" viewBox="0 0 ${W} 58" role="img" aria-label="Рост среди похожих"><line class="grid" x1="4" x2="${W-4}" y1="22" y2="22"/>${b.peers.map(p=>`<circle cx="${X(p.y).toFixed(1)}" cy="22" r="5" style="fill:var(--${p.c})" opacity=".5"><title>${esc(p.n)} ${pct(p.y)}</title></circle>`).join('')}<line x1="${mx2}" x2="${mx2}" y1="8" y2="36" stroke="var(--mut)" stroke-width="2"/><circle cx="${X(b.y)}" cy="22" r="7.5" style="fill:var(--${b.c});stroke:var(--ink);stroke-width:2.5"/><text x="${Math.max(48,Math.min(W-52,mx2))}" y="52" text-anchor="middle">медиана ${pct(b.fair)}</text></svg>
+ <p style="margin-top:2px">${less===0?`Растёт слабее всех ${b.peers.length} похожих`:less===b.peers.length?`Растёт сильнее всех ${less} похожих`:`Растёт сильнее, чем ${less} из ${b.peers.length} похожих`}: ${CNAME[b.c]}, капитализация ${money(b.cap)}</p>`;
+}
+
+/* ---------- таблица ---------- */
+const COLS=[['n','Акция'],['ri','Сектор'],['y','Рост'],['dev','К похожим, п.п.'],['cap','Капитализация'],['liq','Оборот в день'],['p','Цена, ₽'],['chg','За день'],['vol','Волат., %']];
+function rowsOf(){
+ const a=tab==='stars'?D.stocks.filter(b=>stars.has(b.s)):[...shown],k=S.sort,m=S.desc?-1:1;
+ return a.sort((x,y)=>{const p=x[k],q=y[k];if(p==null||p==='')return q==null||q===''?0:1;if(q==null||q==='')return -1;return m*(typeof p==='string'?p.localeCompare(q,'ru',{numeric:true}):p-q)||y.liq-x.liq});
+}
+function table(){
+ const a=rowsOf();
+ $('th').innerHTML='<th aria-label="Избранное"></th>'+COLS.map(([k,t])=>`<th ${S.sort===k?`aria-sort="${S.desc?'descending':'ascending'}"`:''}><button data-sort="${k}">${t}</button></th>`).join('');
+ $('tb').innerHTML=a.slice(0,limit).map(b=>{
+  const u=b.dev>=0?'up':'down',w=b.dev==null?0:Math.min(50,50*Math.sqrt(Math.abs(b.dev)/50));
+  return `<tr data-i="${b.s}" class="${b.s===sel?'on':''}"><td><button class="star" data-star="${b.s}" aria-pressed="${stars.has(b.s)}" aria-label="${esc(b.n)}: в избранное">${stars.has(b.s)?'★':'☆'}</button></td><td><button class="nm" data-go="${b.s}">${esc(b.n)}</button></td><td>${badge(CSHORT[b.c],b.c)}</td><td><b>${pct(b.y)}</b></td><td>${b.dev==null?'<span class="dim">—</span>':`<div class="pb"><span class="${u}"><i style="width:${w}%"></i></span><b class="${u}">${sgn(b.dev)}</b></div>`}</td><td>${money(b.cap)}</td><td>${money(b.liq)}</td><td>${pf(b.p)}</td><td class="${b.chg>0?'up':b.chg<0?'down':''}">${chgTxt(b.chg)}</td><td>${b.vol==null?'—':nf(b.vol,0)+'%'}</td></tr>`}).join('')||`<tr><td></td><td colspan="9" style="white-space:normal;padding:26px 10px;color:var(--mut)">${tab==='stars'?'Отмечайте акции звёздочкой, и они соберутся здесь для сравнения.':S.q?'По запросу ничего не найдено — измените запрос.':'Под эти условия не подходит ни одна акция.'}</td></tr>`;
+ $('lsum').textContent=!a.length?'':tab==='stars'?`${issues(a.length)}${a.some(b=>b.y!=null)?', в среднем '+pct(a.filter(b=>b.y!=null).reduce((s,b)=>s+b.y,0)/a.filter(b=>b.y!=null).length):''}`:S.q?`Поиск «${esc(S.q)}»: ${issues(a.length)}`:`${issues(a.length)} из ${D.stocks.length}`;
+ $('more').hidden=a.length<=limit;$('more').textContent='Показать ещё '+Math.min(PAGE,a.length-limit);
+}
+function csv(){
+ const q=s=>'"'+String(s??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',n=v=>v==null?'':String(+v.toFixed(4)).replace('.',',');
+ const t='\ufeff'+[['Тикер','Акция','ISIN','Сектор','Рост за период, %','Медиана похожих, %','К похожим, п.п.','Капитализация, ₽','Средний оборот в день, ₽','Цена, ₽','За день, %','Волатильность, %','Максимум 12 мес','Минимум 12 мес','Листинг'].map(q).join(';'),...rowsOf().map(b=>[q(b.s),q(b.n),q(b.i),q(CNAME[b.c]),n(b.y),n(b.fair),n(b.dev),n(b.cap),n(b.liq),n(b.p),n(b.chg),n(b.vol),n(b.hi),n(b.lo),q(b.lvl)].join(';'))].join('\r\n');
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=tab==='stars'?'избранные-акции.csv':'акции.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);
+}
+
+/* ---------- отрисовка ---------- */
+function titles(){
+ const s=stats().filter(x=>x.n>=4),lad=S.view==='ladder';
+ $('ctitle').textContent=lad?'Рост цены по секторам':'Рост цены и капитализация';
+ let t=lad?'Точка – акция, черта – медиана, полоса – средняя половина акций':'Размер точки – средний оборот, широкая линия – медиана сектора на этом размере';
+ if(lad&&s.length>1){const arr=[...s].sort((a,b)=>b.m-a.m),o=arr[0],w=arr.at(-1);if(o!==w)t=`Медиана сильнее всего растёт в секторе «${CNAME[o.c]}» (${pct(o.m)}), слабее всего — в «${CNAME[w.c]}» (${pct(w.m)}). Черта – медиана, полоса – средняя половина`}
+ $('csub').textContent=t+'.';
+}
+function render(){
+ computeStats();
+ shown=D.stocks.filter(b=>matches(b));
+ if(sel&&!D.by.has(sel))sel=null;hover=null;$('tip').hidden=true;
+ controls();titles();side();chart();table();
+ store.set('ui',{...S,q:''});
+}
+function select(i){sel=i===sel?null:i;hover=null;$('tip').hidden=true;side();mark();for(const r of $('tb').rows)r.classList.toggle('on',r.dataset.i===sel)}
+function star(i){stars.has(i)?stars.delete(i):stars.add(i);store.set('stars',[...stars]);controls();side();table()}
+function theme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'Светлая тема':'Тёмная тема';store.set('theme',t)}
+
+$('chips').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
+ S.cls=S.cls.length===CLS.length?[c]:S.cls.includes(c)?S.cls.filter(x=>x!==c):CLS.filter(x=>x===c||S.cls.includes(x));if(!S.cls.length)S.cls=[...CLS];limit=PAGE;render()};
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S.cls=b.dataset.set==='*'?[...CLS]:b.dataset.set.split(',');limit=PAGE;render()});
+const onSeg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);limit=PAGE;render();$(id).querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}};
+onSeg('per',v=>S.per=v);onSeg('size',v=>S.size=v);onSeg('view',v=>S.view=v);onSeg('tab',v=>tab=v);
+$('liq').onchange=e=>{S.liq=e.target.value;limit=PAGE;render()};
+$('q').oninput=e=>{S.q=nq(e.target.value);limit=PAGE;render()};
+$('reset').onclick=()=>{const v=S.view;Object.assign(S,fresh(),{view:v});$('q').value='';render()};
+$('more').onclick=()=>{limit+=PAGE;table()};
+$('csv').onclick=csv;$('refresh').onclick=()=>refresh(true);
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('th').onclick=e=>{const k=e.target.closest('[data-sort]')?.dataset.sort;if(!k)return;S.desc=S.sort===k?!S.desc:!['n','ri'].includes(k);S.sort=k;store.set('ui',{...S,q:''});table()};
+$('tb').onclick=e=>{const s=e.target.closest('[data-star]');if(s)return star(s.dataset.star);const r=e.target.closest('tr[data-i]');if(r)select(r.dataset.i)};
+$('side').onclick=e=>{const s=e.target.closest('[data-star]');if(s)return star(s.dataset.star);if(e.target.closest('#close'))return select(sel);const g=e.target.closest('[data-go]');if(g)return select(g.dataset.go);const c=e.target.closest('tr[data-c]');if(c){S.cls=[c.dataset.c];limit=PAGE;render()}};
+$('plot').onpointermove=e=>{if(!G||e.pointerType==='touch')return;const i=at(e);$('plot').style.cursor=i?'pointer':'';if(i!==hover){hover=i;mark();tip(e,i)}};
+$('plot').onpointerleave=()=>{if(hover){hover=null;mark()}$('tip').hidden=true};
+$('svg').onclick=e=>{const i=at(e);if(i)select(i);else if(sel)select(sel)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)select(sel)});
+let rt,lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rt);rt=setTimeout(chart,120)});
+setInterval(()=>{if(!document.hidden)refresh()},6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+theme(store.get('theme')||'dark');builtin();status();render();refresh();
+})();
+
+</script>
+</body>
+</html>

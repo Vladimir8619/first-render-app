@@ -570,6 +570,11 @@ def bonds():
     return send_from_directory(app.static_folder, "bonds.html")
 
 
+@app.get("/stocks")
+def stocks():
+    return send_from_directory(app.static_folder, "stocks.html")
+
+
 @app.get("/api/health")
 def api_health():
     return jsonify({"ok": True})
