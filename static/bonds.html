@@ -136,6 +136,14 @@ footer a{color:inherit}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 .ofp{color:var(--up);font-weight:600}.ofc{color:var(--down);font-weight:600}
 .shint{margin:10px 2px 0;color:var(--faint);font-size:12.5px;line-height:1.4}
+.sorts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sorts .sl{color:var(--faint);font-size:12px}
+.sorts select{height:28px;padding:2px 8px;font-size:12.5px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--ink);max-width:230px}
+.schip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--raise);font-size:12.5px}
+.schip button{border:0;background:none;padding:4px 8px;color:var(--ink);cursor:pointer;font:inherit;white-space:nowrap}
+.schip button.sv:hover{background:var(--panel)}
+.schip .lv{color:var(--faint);font-size:11px;margin-right:3px}
+.schip .sx{border-left:1px solid var(--line);color:var(--mut);padding:4px 7px}
 </style>
 </head>
 <body>
@@ -162,8 +170,9 @@ footer a{color:inherit}
   </section>
   <section class="panel list">
    <div class="lhead"><div class="seg" id="tab"></div><p id="lsum" class="grow"></p><button class="btn" id="csv">Скачать CSV</button></div>
+   <div class="sorts" id="sorts" aria-label="Уровни сортировки"></div>
    <div class="tw"><table class="t"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
-   <p class="shint">Клик по заголовку — сортировка по одному показателю; Shift + клик — добавить ещё один уровень (например, «Рейтинг», затем «Доходность»). Повторный Shift + клик меняет направление уровня.</p>
+   <p class="shint">Клик по заголовку — сортировка по одному показателю; Shift + клик — добавить ещё уровень. На телефоне и планшете уровни добавляют и убирают в строке «Сортировка» над таблицей (кнопка «+ ещё уровень» и крестик ×), а нажатие на уровень меняет направление.</p>
    <button class="btn more" id="more"></button>
   </section>
  </div>
@@ -505,13 +514,15 @@ function cmpSort(x,y,srt){
  }
  return (y.liq||0)-(x.liq||0);
 }
+function defDir(k){return ['name','ri','mat','d'].includes(k)?1:-1}
 function sortsOf(){const ok=new Set(COLS.map(c=>c[0]));let s=Array.isArray(S.sorts)?S.sorts.filter(p=>Array.isArray(p)&&ok.has(p[0])&&(p[1]===1||p[1]===-1)).slice(0,6):[];if(!s.length){const k=ok.has(S.sort)?S.sort:'liq';s=[[k,S.desc===false?1:-1]]}return s}
+function renderSorts(){const el=$('sorts');if(!el)return;const sr=sortsOf(),cols=new Map(COLS);el.innerHTML='<span class="sl">Сортировка:</span>'+sr.map(([k,d],i)=>`<span class="schip"><button class="sv" data-sv="${k}" title="Переключить направление" aria-label="Уровень ${i+1}: ${esc(cols.get(k)||k)}, ${d>0?'по возрастанию':'по убыванию'}. Нажмите, чтобы изменить направление"><span class="lv">${i+1}</span>${esc(cols.get(k)||k)} ${d>0?'↑':'↓'}</button>${sr.length>1?`<button class="sx" data-sx="${k}" aria-label="Убрать уровень ${i+1}" title="Убрать уровень">×</button>`:''}</span>`).join('')+(sr.length<Math.min(6,COLS.length)?`<select id="addsort" aria-label="Добавить уровень сортировки"><option value="">+ ещё уровень…</option>${COLS.filter(([k])=>!sr.some(p=>p[0]===k)).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select>`:'');}
 function rowsOf(){
  const a=tab==='stars'?D.bonds.filter(b=>stars.has(b.isin)):[...shown],srt=sortsOf();
  return a.sort((x,y)=>cmpSort(x,y,srt));
 }
 function table(){
- const a=rowsOf();
+ const a=rowsOf();renderSorts();
  $('th').innerHTML='<th aria-label="Избранное"></th>'+(()=>{const sr=sortsOf(),sup='⁰¹²³⁴⁵⁶⁷⁸⁹';return COLS.map(([k,t])=>{const si=sr.findIndex(p=>p[0]===k),d=si>=0?sr[si][1]:0,rk=d&&sr.length>1?String(si+1).split('').map(n=>sup[+n]).join(''):'';return `<th ${d?`aria-sort="${d>0?'ascending':'descending'}"`:''}><button data-sort="${k}"${d?` data-rank="${rk}"`:''} title="${d?(d>0?'По возрастанию':'По убыванию')+(sr.length>1?', уровень '+(si+1):'')+'. Shift+клик — изменить уровень':'Сортировать по столбцу. Shift+клик — добавить ещё один уровень'}">${t}</button></th>`}).join('')})();
  $('tb').innerHTML=a.slice(0,limit).map(b=>{
   const u=b.dev>=0?'up':'down',w=b.dev==null?0:Math.min(50,50*Math.sqrt(Math.abs(b.dev)/40));
@@ -554,7 +565,9 @@ $('reset').onclick=()=>{const v=S.view;Object.assign(S,fresh(),{view:v});$('q').
 $('more').onclick=()=>{limit+=PAGE;table()};
 $('csv').onclick=csv;$('refresh').onclick=()=>refresh(true);
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-$('th').onclick=e=>{const k=e.target.closest('[data-sort]')?.dataset.sort;if(!k)return;const def=k=>['name','ri','mat','d'].includes(k)?1:-1;let sr=sortsOf().map(p=>[...p]);if(e.shiftKey||e.ctrlKey||e.metaKey){const i=sr.findIndex(p=>p[0]===k);if(i>=0)sr[i]=[k,-sr[i][1]];else{if(sr.length>=6)sr.pop();sr.push([k,def(k)])}}else{const first=sr[0]&&sr[0][0]===k;sr=[[k,first?-sr[0][1]:def(k)]]}S.sorts=sr;delete S.sort;delete S.desc;store.set('ui',{...S,q:''});table()};
+$('sorts').onclick=e=>{const sv=e.target.closest('[data-sv]'),sx=e.target.closest('[data-sx]');let sr=sortsOf().map(p=>[...p]);if(sv){const i=sr.findIndex(p=>p[0]===sv.dataset.sv);if(i>=0)sr[i]=[sr[i][0],-sr[i][1]]}else if(sx){sr=sr.filter(p=>p[0]!==sx.dataset.sx);if(!sr.length)return}else return;S.sorts=sr;delete S.sort;delete S.desc;store.set('ui',{...S,q:''});table()};
+$('sorts').onchange=e=>{const sel=e.target.closest('#addsort');if(!sel||!sel.value)return;let sr=sortsOf().map(p=>[...p]);if(!sr.some(p=>p[0]===sel.value)){if(sr.length>=6)sr.pop();sr.push([sel.value,defDir(sel.value)])}S.sorts=sr;delete S.sort;delete S.desc;store.set('ui',{...S,q:''});table()};
+$('th').onclick=e=>{const k=e.target.closest('[data-sort]')?.dataset.sort;if(!k)return;let sr=sortsOf().map(p=>[...p]);if(e.shiftKey||e.ctrlKey||e.metaKey){const i=sr.findIndex(p=>p[0]===k);if(i>=0)sr[i]=[k,-sr[i][1]];else{if(sr.length>=6)sr.pop();sr.push([k,defDir(k)])}}else{const first=sr[0]&&sr[0][0]===k;sr=[[k,first?-sr[0][1]:defDir(k)]]}S.sorts=sr;delete S.sort;delete S.desc;store.set('ui',{...S,q:''});table()};
 $('tb').onclick=e=>{const s=e.target.closest('[data-star]');if(s)return star(s.dataset.star);const r=e.target.closest('tr[data-i]');if(r)select(r.dataset.i)};
 $('side').onclick=e=>{const s=e.target.closest('[data-star]');if(s)return star(s.dataset.star);if(e.target.closest('#close'))return select(sel);const g=e.target.closest('[data-go]');if(g)return select(g.dataset.go);const c=e.target.closest('tr[data-c]');if(c){S.cls=[c.dataset.c];limit=PAGE;render()}};
 $('plot').onpointermove=e=>{if(!G||e.pointerType==='touch')return;const i=at(e);$('plot').style.cursor=i?'pointer':'';if(i!==hover){hover=i;mark();tip(e,i)}};
