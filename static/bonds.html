@@ -108,6 +108,9 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
 .t th[aria-sort=descending] button:after{content:" ↓" attr(data-rank)}.t th[aria-sort=ascending] button:after{content:" ↑" attr(data-rank)}
 .t td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .t :is(th,td):nth-child(-n+3){text-align:left}
+.t.bt :is(th,td):nth-child(4){text-align:left}
+.t.bt :is(th,td):nth-child(3){padding-left:6px;padding-right:6px}
+.t.bt th:nth-child(3) button{padding-left:6px;padding-right:6px}
 .t td:first-child{padding:0 0 0 8px;width:38px}
 .t tbody tr{cursor:pointer}.t tbody tr:hover td{background:var(--raise)}
 .t tr.on td{background:var(--raise);box-shadow:inset 0 1px var(--acc),inset 0 -1px var(--acc)}
@@ -131,7 +134,7 @@ footer a{color:inherit}
  .wrap{padding-top:16px}.filters{gap:12px 14px}.chart{padding:12px 10px 8px}
  .colname{font-size:12.5px}.medt{font-size:11.5px}.ax{font-size:11px}.coln{font-size:11px}
  .f.s,.f.s input{width:100%}
- .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:900px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
+ .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:980px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
 }
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 .ofp{color:var(--up);font-weight:600}.ofc{color:var(--down);font-weight:600}
@@ -144,6 +147,11 @@ footer a{color:inherit}
 .schip button.sv:hover{background:var(--panel)}
 .schip .lv{color:var(--faint);font-size:11px;margin-right:3px}
 .schip .sx{border-left:1px solid var(--line);color:var(--mut);padding:4px 7px}
+.tp{display:inline-block;min-width:50px;text-align:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
+.tp.fix{background:#1e5b53;color:#d9fff6;box-shadow:inset 0 0 0 1px rgba(111,208,192,.35)}
+.tp.flt{background:#7a4f16;color:#ffe8c7;box-shadow:inset 0 0 0 1px rgba(255,176,92,.4)}
+:root[data-theme=light] .tp.fix{background:#c9f0e8;color:#0a4b40;box-shadow:inset 0 0 0 1px #9fdccf}
+:root[data-theme=light] .tp.flt{background:#ffe2b8;color:#7a4600;box-shadow:inset 0 0 0 1px #f3c27f}
 </style>
 </head>
 <body>
@@ -171,7 +179,7 @@ footer a{color:inherit}
   <section class="panel list">
    <div class="lhead"><div class="seg" id="tab"></div><p id="lsum" class="grow"></p><button class="btn" id="csv">Скачать CSV</button></div>
    <div class="sorts" id="sorts" aria-label="Уровни сортировки"></div>
-   <div class="tw"><table class="t"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="tw"><table class="t bt"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
    <p class="shint">Клик по заголовку — сортировка по одному показателю; Shift + клик — добавить ещё уровень. На телефоне и планшете уровни добавляют и убирают в строке «Сортировка» над таблицей (кнопка «+ ещё уровень» и крестик ×), а нажатие на уровень меняет направление.</p>
    <button class="btn more" id="more"></button>
   </section>
@@ -225,7 +233,7 @@ function apply(raw,ratings,monthly,meta){
  const bonds=raw.map(b=>{
   const rt=ratings[b.isin]||{},r=b.board==='TQOB'?'OFZ':norm(rt.r),m=monthly[b.isin]||[];
   const sub=b.sub||'',otype=/call/i.test(sub)?'call':/put/i.test(sub)?'put':'',offer=b.offer||(otype==='call'?(CALL_OFFER[b.isin]||''):''),am=AMORT[b.isin]===1?true:AMORT[b.isin]===0?false:null;
-  return {...b,r,c:cls(r),ri:r==='OFZ'?-1:r==='NR'?99:SCALE.indexOf(r),agency:rt.agency||'',src:rt.src||'',rdate:rt.date||'',liq:num(m[0])??0,days:num(m[1]),start:m[2]||'',offer,otype,am,hasOffer:!!(offer||otype),of:offer||(otype?'9999-99-99':'')};
+  return {...b,r,c:cls(r),ri:r==='OFZ'?-1:r==='NR'?99:SCALE.indexOf(r),agency:rt.agency||'',src:rt.src||'',rdate:rt.date||'',liq:num(m[0])??0,days:num(m[1]),start:m[2]||'',offer,otype,am,hasOffer:!!(offer||otype),of:offer||(otype?'9999-99-99':''),tp:b.kind==='float'?1:0};
  });
  const pool={};
  for(const b of bonds)if(b.liq>=POOL_LIQ&&b.d>=POOL_D&&b.y>0&&!['NR','CCC','D'].includes(b.c))(pool[b.c+b.kind]??=[]).push(b);
@@ -503,7 +511,8 @@ function strip(b){
 }
 
 /* ---------- таблица ---------- */
-const COLS=[['name','Выпуск'],['ri','Рейтинг'],['y','Доходность'],['dev',innerWidth<700?'К похожим':'К похожим, п.п.'],['d','Дюрация, лет'],['mat','Погашение'],['am','Амортизация'],['of','Оферта'],['p','Цена, %'],['cp','Купон, %'],['liq','Оборот в день']];
+const COLS=[['name','Выпуск'],['tp','Тип'],['ri','Рейтинг'],['y','Доходность'],['dev',innerWidth<700?'К похожим':'К похожим, п.п.'],['d','Дюрация, лет'],['mat','Погашение'],['am','Амортизация'],['of','Оферта'],['p','Цена, %'],['cp','Купон, %'],['liq','Оборот в день']];
+function tpBadge(b){return b.kind==='float'?'<span class="tp flt" title="Флоатер: плавающий купон">флоатер</span>':'<span class="tp fix" title="Фиксированный купон">фикс.</span>';}
 function ofcell(b){if(!b.offer&&!b.otype)return '<span class="dim">—</span>';return (b.offer?ru(b.offer):'')+(b.otype?` <span class="${b.otype==='put'?'ofp':'ofc'}">(${b.otype})</span>`:'');}
 function cmpSort(x,y,srt){
  for(const [k,d] of srt){
@@ -514,7 +523,7 @@ function cmpSort(x,y,srt){
  }
  return (y.liq||0)-(x.liq||0);
 }
-function defDir(k){return ['name','ri','mat','d'].includes(k)?1:-1}
+function defDir(k){return ['name','ri','mat','d','tp'].includes(k)?1:-1}
 function sortsOf(){const ok=new Set(COLS.map(c=>c[0]));let s=Array.isArray(S.sorts)?S.sorts.filter(p=>Array.isArray(p)&&ok.has(p[0])&&(p[1]===1||p[1]===-1)).slice(0,6):[];if(!s.length){const k=ok.has(S.sort)?S.sort:'liq';s=[[k,S.desc===false?1:-1]]}return s}
 function renderSorts(){const el=$('sorts');if(!el)return;const sr=sortsOf(),cols=new Map(COLS);el.innerHTML='<span class="sl">Сортировка:</span>'+sr.map(([k,d],i)=>`<span class="schip"><button class="sv" data-sv="${k}" title="Переключить направление" aria-label="Уровень ${i+1}: ${esc(cols.get(k)||k)}, ${d>0?'по возрастанию':'по убыванию'}. Нажмите, чтобы изменить направление"><span class="lv">${i+1}</span>${esc(cols.get(k)||k)} ${d>0?'↑':'↓'}</button>${sr.length>1?`<button class="sx" data-sx="${k}" aria-label="Убрать уровень ${i+1}" title="Убрать уровень">×</button>`:''}</span>`).join('')+(sr.length<Math.min(6,COLS.length)?`<select id="addsort" aria-label="Добавить уровень сортировки"><option value="">+ ещё уровень…</option>${COLS.filter(([k])=>!sr.some(p=>p[0]===k)).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select>`:'');}
 function rowsOf(){
@@ -526,13 +535,13 @@ function table(){
  $('th').innerHTML='<th aria-label="Избранное"></th>'+(()=>{const sr=sortsOf(),sup='⁰¹²³⁴⁵⁶⁷⁸⁹';return COLS.map(([k,t])=>{const si=sr.findIndex(p=>p[0]===k),d=si>=0?sr[si][1]:0,rk=d&&sr.length>1?String(si+1).split('').map(n=>sup[+n]).join(''):'';return `<th ${d?`aria-sort="${d>0?'ascending':'descending'}"`:''}><button data-sort="${k}"${d?` data-rank="${rk}"`:''} title="${d?(d>0?'По возрастанию':'По убыванию')+(sr.length>1?', уровень '+(si+1):'')+'. Shift+клик — изменить уровень':'Сортировать по столбцу. Shift+клик — добавить ещё один уровень'}">${t}</button></th>`}).join('')})();
  $('tb').innerHTML=a.slice(0,limit).map(b=>{
   const u=b.dev>=0?'up':'down',w=b.dev==null?0:Math.min(50,50*Math.sqrt(Math.abs(b.dev)/40));
-  return `<tr data-i="${b.isin}" class="${b.isin===sel?'on':''}"><td><button class="star" data-star="${b.isin}" aria-pressed="${stars.has(b.isin)}" aria-label="${esc(b.name)}: в избранное">${stars.has(b.isin)?'★':'☆'}</button></td><td><button class="nm" data-go="${b.isin}">${esc(b.name)}</button></td><td>${badge(b.r,b.c)}</td><td><b>${pct(b.y)}</b></td><td>${b.dev==null?'<span class="dim">—</span>':`<div class="pb"><span class="${u}"><i style="width:${w}%"></i></span><b class="${u}">${sgn(b.dev)}</b></div>`}</td><td>${nf(b.d,2)}</td><td>${ru(b.mat)||'—'}</td><td>${b.am===true?'Да':b.am===false?'Нет':'<span class="dim">—</span>'}</td><td>${ofcell(b)}</td><td>${nf(b.p,2)}</td><td>${b.cp?nf(b.cp,2):'<span class="dim">плав.</span>'}</td><td>${money(b.liq)}</td></tr>`}).join('')||`<tr><td></td><td colspan="11" style="white-space:normal;padding:26px 10px;color:var(--mut)">${tab==='stars'?'Отмечайте выпуски звёздочкой, и они соберутся здесь для сравнения.':S.q?'По запросу ничего не найдено — измените запрос.':'Под эти условия не подходит ни один выпуск.'}</td></tr>`;
+  return `<tr data-i="${b.isin}" class="${b.isin===sel?'on':''}"><td><button class="star" data-star="${b.isin}" aria-pressed="${stars.has(b.isin)}" aria-label="${esc(b.name)}: в избранное">${stars.has(b.isin)?'★':'☆'}</button></td><td><button class="nm" data-go="${b.isin}">${esc(b.name)}</button></td><td class="tpc">${tpBadge(b)}</td><td>${badge(b.r,b.c)}</td><td><b>${pct(b.y)}</b></td><td>${b.dev==null?'<span class="dim">—</span>':`<div class="pb"><span class="${u}"><i style="width:${w}%"></i></span><b class="${u}">${sgn(b.dev)}</b></div>`}</td><td>${nf(b.d,2)}</td><td>${ru(b.mat)||'—'}</td><td>${b.am===true?'Да':b.am===false?'Нет':'<span class="dim">—</span>'}</td><td>${ofcell(b)}</td><td>${nf(b.p,2)}</td><td>${b.cp?nf(b.cp,2):'<span class="dim">плав.</span>'}</td><td>${money(b.liq)}</td></tr>`}).join('')||`<tr><td></td><td colspan="12" style="white-space:normal;padding:26px 10px;color:var(--mut)">${tab==='stars'?'Отмечайте выпуски звёздочкой, и они соберутся здесь для сравнения.':S.q?'По запросу ничего не найдено — измените запрос.':'Под эти условия не подходит ни один выпуск.'}</td></tr>`;
  $('lsum').textContent=!a.length?'':tab==='stars'?`${issues(a.length)}, в среднем ${pct(a.reduce((s,b)=>s+b.y,0)/a.length)} и ${nf(a.reduce((s,b)=>s+b.d,0)/a.length,1)} года (поровну в каждый)`:S.q?`Поиск «${esc(S.q)}»: ${issues(a.length)}`:`${issues(a.length)} из ${D.bonds.length}`;
  $('more').hidden=a.length<=limit;$('more').textContent='Показать ещё '+Math.min(PAGE,a.length-limit);
 }
 function csv(){
  const q=s=>'"'+String(s??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',n=v=>v==null?'':String(+v.toFixed(4)).replace('.',',');
- const t='\ufeff'+[['ISIN','Выпуск','Рейтинг','Агентство','Купон','Доходность, %','Медиана похожих, %','К похожим, п.п.','Дюрация, лет','Погашение','Амортизация','Оферта','Тип оферты','Цена, %','Ставка купона, %','Средний оборот в день, ₽'].map(q).join(';'),...rowsOf().map(b=>[q(b.isin),q(b.name),q(b.r),q(b.agency),q(b.kind==='float'?'плавающий':'фиксированный'),n(b.y),n(b.fair),n(b.dev),n(b.d),ru(b.mat),b.am===true?'да':b.am===false?'нет':'',ru(b.offer),b.otype||'',n(b.p),n(b.cp),n(b.liq)].join(';'))].join('\r\n');
+ const t='\ufeff'+[['ISIN','Выпуск','Тип','Рейтинг','Агентство','Купон','Доходность, %','Медиана похожих, %','К похожим, п.п.','Дюрация, лет','Погашение','Амортизация','Оферта','Тип оферты','Цена, %','Ставка купона, %','Средний оборот в день, ₽'].map(q).join(';'),...rowsOf().map(b=>[q(b.isin),q(b.name),q(b.kind==='float'?'флоатер':'фикс.'),q(b.r),q(b.agency),q(b.kind==='float'?'плавающий':'фиксированный'),n(b.y),n(b.fair),n(b.dev),n(b.d),ru(b.mat),b.am===true?'да':b.am===false?'нет':'',ru(b.offer),b.otype||'',n(b.p),n(b.cp),n(b.liq)].join(';'))].join('\r\n');
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=tab==='stars'?'избранные-облигации.csv':'облигации.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);
 }
 
