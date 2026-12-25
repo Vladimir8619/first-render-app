@@ -108,6 +108,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
 .t th[aria-sort=descending] button:after{content:" ↓" attr(data-rank)}.t th[aria-sort=ascending] button:after{content:" ↑" attr(data-rank)}
 .t td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .t :is(th,td):nth-child(-n+3){text-align:left}
+.t.bt :is(th,td):nth-child(4){text-align:left;padding-left:6px;padding-right:6px}
+.t.bt th:nth-child(4) button{padding-left:6px;padding-right:6px}
 .t td:first-child{padding:0 0 0 8px;width:38px}
 .t tbody tr{cursor:pointer}.t tbody tr:hover td{background:var(--raise)}
 .t tr.on td{background:var(--raise);box-shadow:inset 0 1px var(--acc),inset 0 -1px var(--acc)}
@@ -131,7 +133,7 @@ footer a{color:inherit}
  .wrap{padding-top:16px}.filters{gap:12px 14px}.chart{padding:12px 10px 8px}
  .colname{font-size:12.5px}.medt{font-size:11.5px}.ax{font-size:11px}.coln{font-size:11px}
  .f.s,.f.s input{width:100%}
- .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:900px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
+ .pb{grid-template-columns:auto}.pb>span{display:none}table.t{min-width:980px;font-size:13.5px}.t td,.t th button{padding-inline:7px}.t td:first-child{padding-left:4px;width:34px}
 }
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 .ofp{color:var(--up);font-weight:600}.ofc{color:var(--down);font-weight:600}
@@ -144,6 +146,12 @@ footer a{color:inherit}
 .schip button.sv:hover{background:var(--panel)}
 .schip .lv{color:var(--faint);font-size:11px;margin-right:3px}
 .schip .sx{border-left:1px solid var(--line);color:var(--mut);padding:4px 7px}
+.tp{display:inline-block;min-width:50px;text-align:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
+.tp.fix{background:#1e5b53;color:#d9fff6;box-shadow:inset 0 0 0 1px rgba(111,208,192,.35)}
+.tp.flt{background:#7a4f16;color:#ffe8c7;box-shadow:inset 0 0 0 1px rgba(255,176,92,.4)}
+:root[data-theme=light] .tp.fix{background:#c9f0e8;color:#0a4b40;box-shadow:inset 0 0 0 1px #9fdccf}
+:root[data-theme=light] .tp.flt{background:#ffe2b8;color:#7a4600;box-shadow:inset 0 0 0 1px #f3c27f}
+.tdy{color:var(--up);font-weight:700}
 /* --- акции: таблица шире --- */
 table.t{min-width:1180px}
 @media(max-width:620px){table.t{min-width:1020px}}
@@ -154,7 +162,7 @@ table.t{min-width:1180px}
 <header>
  <div class="grow"><h1>Кто растёт быстрее своего сектора</h1>
  <p>Акции Мосбиржи. Рост цены каждой бумаги за выбранный период стоит рядом с похожими по сектору и капитализации.</p></div>
- <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/placements">Размещения →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh">Обновить</button><button class="btn" id="theme"></button></div>
+ <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/placements">Размещения →</a><a class="btn" href="/payments">График гашений →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh">Обновить</button><button class="btn" id="theme"></button></div>
 </header>
 <section class="filters" aria-label="Фильтры">
  <div class="f"><span>Сектор <button class="link" data-set="*">все</button></span><div class="chips" id="chips"></div></div>

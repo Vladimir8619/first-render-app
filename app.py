@@ -580,6 +580,11 @@ def placements():
     return send_from_directory(app.static_folder, "placements.html")
 
 
+@app.get("/payments")
+def payments():
+    return send_from_directory(app.static_folder, "payments.html")
+
+
 @app.get("/api/health")
 def api_health():
     return jsonify({"ok": True})
