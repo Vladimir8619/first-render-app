@@ -129,6 +129,13 @@ footer a{color:inherit}
    <button type="button" data-v="cum" aria-pressed="false">Нарастающим итогом</button>
   </div>
  </div>
+ <div class="field narrow">
+  <span>Тип</span>
+  <div class="seg" id="kind" role="group" aria-label="Тип диаграммы">
+   <button type="button" data-v="bars" aria-pressed="true">Столбцы</button>
+   <button type="button" data-v="area" aria-pressed="false">Площадь</button>
+  </div>
+ </div>
 </section>
 <section class="kpis" id="kpis" aria-label="Итоги"></section>
 <section class="panel chart" aria-label="Диаграмма выплат">
@@ -159,9 +166,9 @@ const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).t
 
 const itTot=D.issuers.map(it=>{let s=0;for(const bi of it.b)for(const r of D.bonds[bi].f)s+=r[1]+r[2]+r[3];return s});
 const ui=store.get('ui')||{};
-let selIssuer=null,selBond=null,mode=(ui.mode==='cum'?'cum':'month'),F=null,geom=null;
+let selIssuer=null,selBond=null,mode=(ui.mode==='cum'?'cum':'month'),chartType=(ui.kind==='area'?'area':'bars'),F=null,geom=null;
 
-function save(){store.set('ui',{iss:selIssuer!=null?D.issuers[selIssuer].id:null,bond:selBond!=null?D.bonds[selBond].i:null,mode});}
+function save(){store.set('ui',{iss:selIssuer!=null?D.issuers[selIssuer].id:null,bond:selBond!=null?D.bonds[selBond].i:null,mode,kind:chartType});}
 
 /* ---------- поиск эмитента ---------- */
 function renderList(q){
@@ -250,7 +257,7 @@ function drawChart(Fo){
  if(labIdx[labIdx.length-1]!==n-1){ if(n-1-labIdx[labIdx.length-1]>=lstep*0.5)labIdx.push(n-1); else labIdx[labIdx.length-1]=n-1; }
  for(const i of labIdx)out+=`<text class="ax" x="${x(i).toFixed(1)}" y="${H-10}" text-anchor="middle">${mLbl(i,false)}</text>`;
  const series=[['c','coup'],['a','amort'],['r','matu']];
- const barMode=n<=48;
+ const barMode=chartType==='bars';
  if(barMode){
   const bw=Math.min(64,Math.max(3,(W-L-R)/Math.max(n,1)*0.66));
   for(let i=0;i<n;i++){let base=0;for(const [k,cls] of series){const v=Fo[k][i];if(v>0){const y0=y(base),y1=y(base+v);out+=`<rect class="bar b-${cls}" x="${(x(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.6,y0-y1).toFixed(1)}"/>`;base+=v}}}
@@ -303,6 +310,7 @@ function renderAll(){
  renderKpis(F);
  const svg=$('svg'),tip=$('tip');
  [...document.querySelectorAll('#mode button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mode)));
+ [...document.querySelectorAll('#kind button')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===chartType)));
  if(F){svg.style.display='';tip.hidden=true;drawChart(F)}
  else{svg.style.display='none';svg.innerHTML='';tip.hidden=true}
  if(selIssuer!=null&&!F)$('csub').textContent='По выбранному выпуску будущих выплат нет';
@@ -326,6 +334,7 @@ $('list').addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.c
 $('qclear').addEventListener('click',()=>{resetPicker();q.focus()});
 $('inst').addEventListener('change',e=>{selBond=e.target.value===''?null:+e.target.value;renderAll();save()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===mode)return;mode=b.dataset.v;renderAll();save()});
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===chartType)return;chartType=b.dataset.v;renderAll();save()});
 $('quick').addEventListener('click',e=>{const b=e.target.closest('.qchip[data-i]');if(b)selectIssuer(+b.dataset.i)});
 let rt=null;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(F)drawChart(F)},120)});
 
