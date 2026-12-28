@@ -611,6 +611,19 @@ def api_news():
     return jsonify(data)
 
 
+@app.get("/api/mood")
+def api_mood():
+    """Новостной фон эмитента по тикеру, ISIN или id (для карточек акций и облигаций)."""
+    keys = [k.strip() for k in (request.args.get("keys") or "").split(",") if k.strip()]
+    if not keys:
+        return jsonify({"ok": False, "error": "keys are required"}), 400
+    try:
+        data = news_live.get_mood(keys, request.args.get("force") == "1")
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"ok": False, "error": str(exc)}), 502
+    return jsonify(data)
+
+
 @app.get("/api/rates")
 def api_rates():
     force = request.args.get("force") == "1"

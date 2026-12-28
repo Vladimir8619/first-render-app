@@ -152,6 +152,32 @@ footer a{color:inherit}
 :root[data-theme=light] .tp.fix{background:#c9f0e8;color:#0a4b40;box-shadow:inset 0 0 0 1px #9fdccf}
 :root[data-theme=light] .tp.flt{background:#ffe2b8;color:#7a4600;box-shadow:inset 0 0 0 1px #f3c27f}
 .tdy{color:var(--up);font-weight:700}
+.nf{margin:12px 0 2px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--raise);border-left:3px solid var(--faint)}
+.nf.pos{border-left-color:var(--up)}.nf.neg{border-left-color:var(--down)}
+.nfh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.nft{font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);font-weight:650}
+.nfl{margin-left:auto;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.nfl.pos{color:var(--up);border-color:var(--up)}.nfl.neg{color:var(--down);border-color:var(--down)}.nfl.neu,.nfl.none{color:var(--mut)}
+.nfs{font-size:11.5px;color:var(--faint)}
+.nfgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nfc{font-size:12px;color:var(--mut);min-width:0}
+.nfc>span{display:block;font-size:11px;color:var(--faint);margin-bottom:2px}
+.nfc>b{display:block;font-size:13px;color:var(--ink);line-height:1.25}
+.nfc>b.up{color:var(--up)}.nfc>b.down{color:var(--down)}
+.nfc>small{display:block;font-size:11px;color:var(--faint);margin-top:2px;line-height:1.3}
+.nfbar{display:flex;height:5px;border-radius:99px;overflow:hidden;background:var(--line);margin:4px 0 3px}
+.nfbar i{display:block;height:100%}
+.nfbar .p{background:var(--up)}.nfbar .n{background:var(--down)}.nfbar .m{background:var(--acc)}.nfbar .u{background:var(--faint)}
+.nfv{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.nflist{margin:7px 0 0;padding:6px 0 0;list-style:none;border-top:1px solid var(--line);font-size:12px}
+.nflist li{padding:3px 0}
+.nflist a{color:inherit;text-decoration:none;line-height:1.35}
+.nflist a:hover{text-decoration:underline}
+.nflist small{display:block;color:var(--faint);font-size:11px;margin-top:1px}
+.nfd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--faint)}
+.nfd.pos{background:var(--up)}.nfd.neg{background:var(--down)}.nfd.mix{background:var(--acc)}
+.nfmore{display:inline-block;margin-top:7px;font-size:12px;color:var(--acc);text-decoration:none}
+.nfmore:hover{text-decoration:underline}
 /* --- акции: таблица шире --- */
 table.t{min-width:1180px}
 @media(max-width:620px){table.t{min-width:1020px}}
@@ -189,7 +215,7 @@ table.t{min-width:1180px}
 </div>
 <footer>
  <p><b>Как считается «к похожим».</b> Берём 15 ближайших по капитализации акций того же сектора с оборотом от 1 млн ₽ в день и находим их медианный рост за выбранный период. Разница с ним и есть отклонение. Для бумаг вне отраслевых индексов («Прочие») и там, где похожих меньше восьми, отклонение не считается. Сектора — по отраслевым индексам Мосбиржи (MOEXOG, MOEXFN, MOEXTL, MOEXCN, MOEXCH, MOEXMM, MOEXEU, MOEXTN, MOEXINN).</p>
- <p>«Рост» — изменение цены закрытия за период, без дивидендов. Высокий рост — не гарантия, а повод разобраться. Страница показывает данные и не является инвестиционной рекомендацией.</p>
+ <p>«Рост» — изменение цены закрытия за период, без дивидендов. Высокий рост — не гарантия, а повод разобраться. <b>Новостной фон</b> в карточке акции считается по публикациям из архива новостей и свежих RSS-лент (включая Bing News) и сопоставляется с отклонением роста от похожих; вывод «совпадение» или «расхождение» — справочный. Страница показывает данные и не является инвестиционной рекомендацией.</p>
  <p>Данные: <a href="https://iss.moex.com/" target="_blank" rel="noopener">MOEX ISS</a> (режим TQBR: цены, капитализация, обороты; история цен за 12 месяцев). Снимок от 23.12.2026; живые котировки подгружаются при открытии.</p>
 </footer>
 </div>
@@ -439,6 +465,114 @@ function stats(){
  const a=D.stocks.filter(b=>baseMatch(b)&&b.c!=='oth'&&b.y!=null);
  return CLS.filter(c=>c!=='oth').map(c=>{const y=a.filter(b=>b.c===c).map(b=>b.y);return y.length?{c,n:y.length,m:median(y),a:quant(y,.25),b:quant(y,.75)}:null}).filter(Boolean);
 }
+/* ---------- новостной фон и аномалия котировок (общий блок для /bonds и /stocks) ---------- */
+let NF={key:null,kind:null,anom:null,state:'idle',data:null,tries:0,timer:null};
+const NFLAB={pos:'Позитивный',neg:'Негативный',neu:'Нейтральный'};
+const NFLABS={pos:'Позитив',neg:'Негатив',neu:'Нейтрально',mix:'Смешанно'};
+const NFVER={
+ stock:{
+  pos:{better:'Позитивный фон и рост лучше похожих — новости и рынок согласованы.',
+       worse:'Фон позитивный, но рост хуже похожих — позитив пока не отражён в цене или рынок в нём сомневается.',
+       flat:'Позитивный фон, но котировки на уровне похожих — позитив пока не выделяет бумагу.'},
+  neg:{better:'Негативный фон, но бумага растёт лучше похожих — рынок, похоже, уже отыграл плохие новости.',
+       worse:'Негативный фон и отставание от похожих — новости и котировки согласованы.',
+       flat:'Негативный фон, но котировки на уровне похожих — негатив пока не выделяет бумагу.'},
+  neu:{better:'Заметных позитивных или негативных новостей нет, а рост лучше похожих — движение, вероятно, не связано с новостным фоном.',
+       worse:'Заметных новостей нет, но бумага отстаёт от похожих — причина, вероятно, не в новостях.',
+       flat:'Нейтральный фон и котировки на уровне похожих.'}
+ },
+ bond:{
+  pos:{better:'Позитивный фон и доходность выше похожих — новости и рынок согласованы.',
+       worse:'Фон позитивный, но доходность ниже похожих — позитив пока не отражён в цене или рынок в нём сомневается.',
+       flat:'Позитивный фон, но доходность на уровне похожих — позитив пока не выделяет выпуск.'},
+  neg:{better:'Негативный фон, но доходность выше похожих — рынок, похоже, уже отыграл плохие новости.',
+       worse:'Негативный фон и доходность ниже похожих — новости и котировки согласованы.',
+       flat:'Негативный фон, но доходность на уровне похожих — негатив пока не выделяет выпуск.'},
+  neu:{better:'Заметных позитивных или негативных новостей нет, а доходность выше похожих — движение, вероятно, не связано с новостным фоном.',
+       worse:'Заметных новостей нет, но доходность ниже похожих — причина, вероятно, не в новостях.',
+       flat:'Нейтральный фон и доходность на уровне похожих.'}
+ }
+};
+function nfMakeAnom(dev,kind){
+ const eps=kind==='bond'?1.0:2.0;
+ if(dev==null)return {cls:'none',txt:'Сравнить не с чем',sub:kind==='bond'?'мало похожих выпусков или короткий срок':'мало похожих или нет данных'};
+ if(Math.abs(dev)<eps)return {cls:'flat',txt:'На уровне похожих',sub:sgn(dev)+' п.п. к похожим'};
+ if(dev>0)return {cls:'better',txt:kind==='bond'?'Доходность выше похожих':'Лучше похожих',sub:sgn(dev)+' п.п. к похожим'};
+ return {cls:'worse',txt:kind==='bond'?'Доходность ниже похожих':'Хуже похожих',sub:sgn(dev)+' п.п. к похожим'};
+}
+const nfDt=ts=>{const d=new Date(ts);if(isNaN(d))return '';try{return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).replace(' г.','')}catch(e){return ''}};
+function nfStart(key,anom,kind){
+ if(!key||!$('nf'))return;
+ if(NF.key===key&&NF.kind===kind&&(NF.state==='loading'||NF.state==='ready')){NF.anom=anom;nfRender();return}
+ clearTimeout(NF.timer);
+ NF={key:key,kind:kind,anom:anom,state:'loading',data:null,tries:0,timer:null};
+ nfRender();nfFetch();
+}
+async function nfFetch(){
+ const key=NF.key;
+ if(!key)return;
+ try{
+  const r=await fetch('/api/mood?keys='+encodeURIComponent(key)+'&_='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json();
+  if(!j||!j.ok)throw Error('ответ сервера');
+  if(NF.key!==key)return;
+  NF.data=(j.moods||{})[key]||null;
+  if(j.loading&&NF.tries<7){NF.tries++;NF.state='loading';NF.timer=setTimeout(nfFetch,1100);}
+  else NF.state='ready';
+  nfRender();
+ }catch(e){
+  if(NF.key!==key)return;
+  NF.state='error';nfRender();
+ }
+}
+function nfRender(){
+ const box=$('nf');
+ if(!box){clearTimeout(NF.timer);return}
+ if(!NF.key)return;
+ const kind=NF.kind||'stock',a=NF.anom||{cls:'none',txt:'Сравнить не с чем',sub:''};
+ const anomCls=a.cls==='better'?'up':a.cls==='worse'?'down':'';
+ const anomHtml=`<div class="nfc"><span>Котировки</span><b class="${anomCls}">${esc(a.txt)}</b><small>${esc(a.sub)}</small></div>`;
+ const d=NF.data;
+ if(NF.state==='loading'&&(!d||!d.cnt)){
+  box.className='nf';
+  box.innerHTML=`<div class="nfh"><span class="nft">Новостной фон и котировки</span><span class="nfs">загружаю…</span></div>`+
+   `<div class="nfgrid"><div class="nfc"><span>Фон новостей</span><b>…</b><small>архив, свежие RSS и Bing News</small></div>${anomHtml}</div>`;
+  return;
+ }
+ if(NF.state==='error'){
+  box.className='nf';
+  box.innerHTML=`<div class="nfh"><span class="nft">Новостной фон и котировки</span></div><div class="nfgrid">${anomHtml}</div><p class="nfv">Не удалось получить новостной фон с сервера — попробуйте позже.</p>`;
+  return;
+ }
+ if(!d||!d.cnt||d.lab==='none'){
+  box.className='nf flat';
+  const why=d&&d.pending?'ищу свежие публикации…':'ни в архиве, ни в свежих лентах, ни в Bing News публикаций не нашлось';
+  box.innerHTML=`<div class="nfh"><span class="nft">Новостной фон и котировки</span><span class="nfl none">Новостей нет</span></div>`+
+   `<div class="nfgrid"><div class="nfc"><span>Фон новостей</span><b>Не определён</b><small>${why}</small></div>${anomHtml}</div>`+
+   `<p class="nfv">${a.cls==='none'?'Сравнивать новостной фон не с чем: публикаций по эмитенту не найдено.':'Новостей по эмитенту не найдено — новостной фон не определён; ориентируйтесь только на котировки.'}</p>`+
+   (d&&d.id?`<a class="nfmore" href="/news?iss=${encodeURIComponent(d.id)}">Новостная вкладка эмитента →</a>`:'');
+  return;
+ }
+ const lab=d.lab==='pos'?'pos':d.lab==='neg'?'neg':'neu';
+ const tot=(d.p+d.n+d.u+d.x)||1,pc=v=>(v/tot*100).toFixed(1)+'%';
+ const verdict=((NFVER[kind]||NFVER.stock)[lab]||{})[a.cls]||'Котировки сравнивать не с чем — новостной фон показан отдельно.';
+ const pref=(lab!=='neu'&&a.cls!=='flat'&&a.cls!=='none')?(((lab==='pos')===(a.cls==='better'))?'Совпадение: ':'Расхождение: '):'';
+ const items=(d.items||[]).map(it=>{
+  const lb=['pos','neg','neu','mix'].includes(it[4])?it[4]:'neu';
+  const u=/^https?:\/\//i.test(String(it[3]||''))?it[3]:'';
+  const t=esc(it[0]||'');
+  const body=u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><i class="nfd ${lb}" title="${esc(NFLABS[lb]||lb)}"></i>${t}</a>`:`<span><i class="nfd ${lb}"></i>${t}</span>`;
+  return `<li>${body}<small>${esc(it[1]||'')}${it[2]?' · '+nfDt(it[2]):''}</small></li>`;
+ }).join('');
+ box.className='nf '+lab;
+ box.innerHTML=`<div class="nfh"><span class="nft">Новостной фон и котировки</span>${d.pending?'<span class="nfs">догружаю…</span>':''}<span class="nfl ${lab}">${NFLAB[lab]} ${d.idx>0?'+':''}${d.idx}</span></div>`+
+  `<div class="nfgrid"><div class="nfc"><span>Фон новостей</span><div class="nfbar" aria-hidden="true"><i class="p" style="width:${pc(d.p)}"></i><i class="n" style="width:${pc(d.n)}"></i><i class="m" style="width:${pc(d.x)}"></i><i class="u" style="width:${pc(d.u)}"></i></div><small>Позитив ${d.p} · Негатив ${d.n} · Нейтрально ${d.u}${d.x?' · Смешанно '+d.x:''} · всего ${d.cnt}</small></div>${anomHtml}</div>`+
+  `<p class="nfv">${pref?'<b>'+pref+'</b>':''}${esc(verdict)}</p>`+
+  (items?`<ul class="nflist">${items}</ul>`:'')+
+  `<a class="nfmore" href="/news?iss=${encodeURIComponent(d.id)}">Все новости эмитента →</a>`;
+}
+
 function side(){
  const el=$('side'),b=sel&&D.by.get(sel);el.classList.toggle('open',!!b);document.body.classList.toggle('sheet',!!b);
  if(!b){
@@ -467,11 +601,13 @@ function side(){
  <div style="margin-top:4px">${badge(CSHORT[b.c],b.c)} <span style="color:var(--mut);font-size:13px">${esc(CNAME[b.c])}${b.t==='2'?' · привилегированная':' · обыкновенная'} · ${esc(b.s)}</span></div>
  <div class="big"><div><strong>${pct(b.y)}</strong>за ${PLABEL[S.per]}</div>${b.dev==null?'':`<div class="${b.dev>=0?'up':'down'}"><strong>${sgn(b.dev)}</strong>п.п. к похожим</div>`}</div>
  ${b.dev==null?`<p>${b.c==='oth'?'Сектор не определён — сравнивать не с чем.':b.y==null?'Нет данных за выбранный период.':'Слишком мало похожих по сектору и размеру акций.'}</p>`:strip(b)}
+<div id="nf" class="nf" aria-live="polite"></div>
  ${notes.length?`<ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
  <dl><dt>Цена</dt><dd>${pf(b.p)} ₽</dd><dt>За день</dt><dd class="${b.chg>0?'up':b.chg<0?'down':''}">${chgTxt(b.chg)}</dd><dt>Капитализация</dt><dd>${money(b.cap)}</dd><dt>Оборот за день</dt><dd>${money(b.vt)}</dd><dt>Оборот, среднее в день</dt><dd>${money(b.liq)}</dd><dt>Среднемесячный оборот</dt><dd>${money(b.mo)}</dd><dt>Волатильность</dt><dd>${b.vol==null?'—':nf(b.vol,0)+'% годовых'}</dd><dt>За 12 месяцев</dt><dd>${b.lo!=null&&b.hi!=null?pf(b.lo)+' – '+pf(b.hi)+' ₽':'—'}</dd><dt>Листинг</dt><dd>${b.lvl||'—'} уровень</dd><dt>ISIN</dt><dd>${esc(b.i)}</dd><dt>Тикер</dt><dd>${esc(b.s)}</dd></dl>
  <h3>Не хуже по росту и размеру</h3>
  ${b.c==='oth'?'<p>Для бумаг вне отраслевых индексов подбор похожих невозможен.</p>':b.y==null?'<p>Нет данных за выбранный период.</p>':all.length?`<p style="margin-bottom:6px">Близкий размер (капитализация в пределах ±2 раз), нашлось ${all.length}, сначала с ближайшим ростом.</p>${(all.length>6?all.slice(0,6):all).map(a=>`<button class="alt" data-go="${a.s}">${badge(CSHORT[a.c],a.c)}<span>${esc(a.n)}<small>${money(a.cap)}${a.dev==null?'':' · '+sgn(a.dev)+' п.п. к похожим'}</small></span><b>${pct(a.y)}</b></button>`).join('')}`:'<p>На близком размере таких акций нет.</p>'}`;
  el.scrollTop=0;
+ nfStart(b.s,nfMakeAnom(b.dev,'stock'),'stock');
 }
 function strip(b){
  const W=310,ys=b.peers.map(p=>p.y),mn=Math.min(...ys,b.y),mx=Math.max(...ys,b.y),pad=Math.max(1,(mx-mn)*.1),lo=mn-pad,hi=mx+pad;

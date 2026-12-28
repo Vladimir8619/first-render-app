@@ -501,6 +501,7 @@ $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?
 
 /* ---------- старт ---------- */
 setTheme(store.get('theme')==='light'?'light':'dark');
+try{const sp=new URLSearchParams(location.search).get('iss');if(sp&&IM.has(sp)){selId=sp;save();}}catch(e){}
 fillTags();
 renderKpis();
 updateStatus();

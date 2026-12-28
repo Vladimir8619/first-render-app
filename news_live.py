@@ -327,11 +327,23 @@ def _load_index():
                 phrase_by_first[canon.split(" ", 1)[0]].append((rx, iid))
             else:
                 word_map[canon].add(iid)
+    sdir = os.path.dirname(path)
+    try:
+        links = json.load(open(os.path.join(sdir, "news_links.json"), encoding="utf-8"))
+    except Exception:
+        links = {}
+    try:
+        archive = json.load(open(os.path.join(sdir, "news_archive.json"), encoding="utf-8"))
+    except Exception:
+        archive = {}
     _MATCH = {
         "issuers": issuers,
         "word_map": {k: tuple(v) for k, v in word_map.items()},
         "phrase_by_first": {k: tuple(v) for k, v in phrase_by_first.items()},
         "n_alias": n_alias,
+        "tick": links.get("t") or {},
+        "isin": links.get("b") or {},
+        "archive": archive or {},
     }
     return _MATCH
 
@@ -530,21 +542,8 @@ def _refresh_issuer(iid, tok):
         rec["building"] = False
 
 
-def get_news(issuer=None, force=False):
-    """Вернуть свежие новости, не блокируя запрос: сборка идёт в фоне, ответ помечен loading."""
-    now = time.time()
-    _load_index()
-    iid = None
-    if issuer:
-        iid = str(issuer).strip()
-        if iid not in _MATCH["issuers"]:
-            up = iid.upper()
-            if up in _MATCH["issuers"]:
-                iid = up
-            else:
-                raise ValueError("unknown issuer")
-
-    # --- общие ленты: при необходимости запускаем фоновую сборку ---
+def _ensure_general(now, force=False):
+    """При необходимости запускает фоновое обновление общих лент; возвращает текущее состояние."""
     start_general = None
     with _LOCK:
         st = _LOCK_STATE
@@ -573,10 +572,11 @@ def get_news(issuer=None, force=False):
         }
     if start_general is not None:
         threading.Thread(target=_refresh_general, args=(start_general,), daemon=True).start()
-    if not iid:
-        return base
+    return base
 
-    # --- конкретный эмитент: Bing News в фоне ---
+
+def _ensure_issuer(iid, now, force=False):
+    """При необходимости запускает фоновую загрузку Bing News по эмитенту."""
     start_iss = None
     with _LOCK:
         rec = _ISS_CACHE.get(iid)
@@ -599,8 +599,95 @@ def get_news(issuer=None, force=False):
         bing = rec["bing"] if rec else {"ok": False, "n": 0}
     if start_iss is not None:
         threading.Thread(target=_refresh_issuer, args=(iid, start_iss), daemon=True).start()
+    return ibuilding, items, bing
+
+
+def get_news(issuer=None, force=False):
+    """Вернуть свежие новости, не блокируя запрос: сборка идёт в фоне, ответ помечен loading."""
+    now = time.time()
+    _load_index()
+    iid = None
+    if issuer:
+        iid = str(issuer).strip()
+        if iid not in _MATCH["issuers"]:
+            up = iid.upper()
+            if up in _MATCH["issuers"]:
+                iid = up
+            else:
+                raise ValueError("unknown issuer")
+    base = _ensure_general(now, force)
+    if not iid:
+        return base
+    ibuilding, items, bing = _ensure_issuer(iid, now, force)
     merged = _merge(base["news"].get(iid, []), items)
     out = dict(base)
     out.update({"loading": bool(ibuilding or base["loading"]), "issuer": iid, "bing": bing,
                 "news": {iid: merged}, "total": len(merged)})
     return out
+
+
+def _mood_of(items):
+    """Сводный новостной фон: индекс от −100 до +100, метка и счётчики по тональностям."""
+    p = ng = 0.0
+    c = {"pos": 0, "neg": 0, "neu": 0, "mix": 0}
+    for it in items:
+        try:
+            s = float(it[6] or 0)
+        except (TypeError, ValueError):
+            s = 0.0
+        if s > 0:
+            p += s
+        elif s < 0:
+            ng += -s
+        lb = it[5] if it[5] in c else "neu"
+        c[lb] += 1
+    den = (p + ng + 0.6 * c["neu"]) or 1.0
+    idx = int(100 * (p - ng) / den + (0.5 if p >= ng else -0.5))
+    lab = "pos" if idx > 3 else ("neg" if idx < -3 else "neu")
+    return idx, lab, c
+
+
+def get_mood(keys, force=False):
+    """Новостной фон по ключам (тикер, ISIN или id эмитента): архив + свежие ленты + Bing News."""
+    now = time.time()
+    _load_index()
+    m = _MATCH
+    resolved = []
+    for k in (keys or [])[:20]:
+        ks = str(k or "").strip()
+        if not ks:
+            continue
+        iid = None
+        if ks in m["issuers"]:
+            iid = ks
+        elif ks.upper() in m["issuers"]:
+            iid = ks.upper()
+        elif ks in m["tick"]:
+            iid = m["tick"][ks]
+        elif ks.upper() in m["tick"]:
+            iid = m["tick"][ks.upper()]
+        else:
+            iid = m["isin"].get(ks.upper())
+        resolved.append((ks, iid))
+    base = _ensure_general(now, False)
+    out = {}
+    loading = bool(base["loading"])
+    cache = {}
+    for ks, iid in resolved:
+        if not iid:
+            out[ks] = {"id": None, "cnt": 0, "lab": "none", "idx": 0, "p": 0, "n": 0, "u": 0, "x": 0,
+                       "items": [], "pending": False}
+            continue
+        if iid not in cache:
+            ibuilding, items, bing = _ensure_issuer(iid, now, False)
+            seq = m["archive"].get(iid, [])
+            live = base["news"].get(iid, [])
+            allitems = _merge(_merge(seq, live), items)
+            idx, lab, c = _mood_of(allitems)
+            top = [[it[0], it[2], it[3], it[4], it[5]] for it in allitems[:3]]
+            cache[iid] = {"id": iid, "idx": idx, "lab": lab, "p": c["pos"], "n": c["neg"], "u": c["neu"],
+                          "x": c["mix"], "cnt": len(allitems), "items": top, "pending": bool(ibuilding)}
+            if ibuilding:
+                loading = True
+        out[ks] = dict(cache[iid])
+    return {"ok": True, "loading": loading, "moods": out}
