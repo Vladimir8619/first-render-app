@@ -17,6 +17,8 @@ from datetime import datetime
 
 from flask import Flask, jsonify, request, send_from_directory
 
+import news_live
+
 app = Flask(__name__, static_folder="static", static_url_path="")
 
 USER_AGENT = (
@@ -593,6 +595,20 @@ def news():
 @app.get("/api/health")
 def api_health():
     return jsonify({"ok": True})
+
+
+@app.get("/api/news")
+def api_news():
+    """Свежие новости эмитентов из открытых RSS-лент (кэш в памяти процесса)."""
+    force = request.args.get("force") == "1"
+    issuer = (request.args.get("issuer") or "").strip() or None
+    try:
+        data = news_live.get_news(issuer, force)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"ok": False, "error": str(exc)}), 502
+    return jsonify(data)
 
 
 @app.get("/api/rates")

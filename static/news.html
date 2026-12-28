@@ -34,6 +34,8 @@ header p{margin:6px 0 0;color:var(--mut);max-width:76ch}
 .btn{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--panel);white-space:nowrap;text-decoration:none;display:inline-block;cursor:pointer}
 .btn:hover{border-color:var(--faint)}
 .btn.sm{padding:5px 10px;font-size:12.5px}
+.btn[disabled]{opacity:.6;cursor:default}
+.fr{color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:650;white-space:nowrap}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .pick{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;padding:14px 16px;margin-bottom:14px;overflow:visible}
 .field{display:flex;flex-direction:column;gap:5px;min-width:250px;flex:1 1 300px;position:relative}
@@ -143,7 +145,7 @@ footer p{margin:0 0 6px}
 <header>
  <div class="grow"><h1>Новости эмитентов</h1>
  <p>Новостной фон эмитентов Мосбиржи: публикации по акциям и облигациям, тональность по словарю, темы и сводный индекс. Выберите эмитента по названию или в списке «Эмитенты в фокусе».</p></div>
- <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/stocks">Акции →</a><a class="btn" href="/placements">Размещения →</a><a class="btn" href="/payments">График гашений →</a><span class="status" id="status" role="status"></span><button class="btn" id="theme" type="button"></button></div>
+ <div class="tools"><a class="btn" href="/">← Панель дня</a><a class="btn" href="/bonds">Облигации →</a><a class="btn" href="/stocks">Акции →</a><a class="btn" href="/placements">Размещения →</a><a class="btn" href="/payments">График гашений →</a><span class="status" id="status" role="status"></span><button class="btn" id="refresh" type="button" title="Загрузить свежие публикации из RSS-лент">Обновить</button><button class="btn" id="theme" type="button"></button></div>
 </header>
 <section class="kpis" id="kpis" aria-label="Сводка"></section>
 <section class="panel pick" aria-label="Поиск и фильтры">
@@ -181,12 +183,12 @@ footer p{margin:0 0 6px}
   <div id="feed"></div>
  </div>
  <aside class="panel side" aria-label="Эмитенты в фокусе">
-  <div class="shead"><h2>Эмитенты в фокусе</h2><p class="csub">20 эмитентов с публикациями · нажмите, чтобы отфильтровать ленту</p></div>
+  <div class="shead"><h2>Эмитенты в фокусе</h2><p class="csub" id="sidesub">20 эмитентов с публикациями · нажмите, чтобы отфильтровать ленту</p></div>
   <div id="side"></div>
  </aside>
 </section>
 <footer>
- <p>Источник публикаций: новостной снимок (открытые ленты СМИ: Финам, Рамблер Финансы, Ведомости, БКС Экспресс, Финмаркет, Коммерсантъ, РБК, Правда.Ру и др.). Данные об эмитентах, ценах, капитализации и облигациях — <a href="https://iss.moex.com/iss/" target="_blank" rel="noopener">MOEX ISS</a> (TQBR), снимок на 26.12.2026, 10:35 MSK: 662 эмитентов, из них 219 с акциями и 509 с облигациями (3207 выпусков).</p>
+ <p>Публикации: архивный новостной снимок (открытые ленты СМИ: Финам, Рамблер Финансы, Ведомости, БКС Экспресс, Финмаркет, Коммерсантъ, РБК, Правда.Ру и др.) и свежие новости, которые сервер загружает из RSS-лент РБК, ТАСС, Интерфакса, Финама, Ленты.ру, Ведомостей, Коммерсанта, Smart-Lab, Известий и Газеты.Ru, а по выбранному эмитенту — из Bing News. Свежие новости подгружаются при открытии страницы и по кнопке «Обновить» (кэш на сервере — 10 минут; показываются публикации за последние три недели, свежие помечены «свежее»). Данные об эмитентах, ценах, капитализации и облигациях — <a href="https://iss.moex.com/iss/" target="_blank" rel="noopener">MOEX ISS</a> (TQBR), снимок на 26.12.2026, 10:35 MSK: 662 эмитентов, из них 219 с акциями и 509 с облигациями (3207 выпусков).</p>
  <p>Тональность — упрощённая оценка по словарю позитивных и негативных терминов с учётом отрицаний: «Позитив» — заметный положительный перевес, «Негатив» — отрицательный, «Смешанно» — сильные сигналы обоих знаков, «Нейтрально» — без выраженной оценки. Новостной фон эмитента — сводный индекс от −100 до +100 по всем его публикациям снимка.</p>
  <p>Справочно, не является инвестиционной рекомендацией. Публикации приводятся по заголовкам и анонсам источников.</p>
 </footer>
@@ -200,12 +202,14 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('news.'+k))}catch
 const nq=s=>String(s??'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 const LAB={pos:'Позитив',neg:'Негатив',neu:'Нейтрально',mix:'Смешанно'};
 const TAGS={dividends:'Дивиденды',reports:'Отчётность',market:'Рынок и цена',deals:'Сделки и M&A',sanctions:'Санкции',legal:'Суды и регуляторы',management:'Менеджмент',debt:'Долг и финансирование',production:'Производство',products:'Продукты и сервисы',analysts:'Оценки аналитиков',other:'Прочее'};
-const NEWS=D.news||{};
+const BASE_NEWS=D.news||{};
 const ISS=D.issuers||[];
 const IM=new Map(ISS.map(it=>[it.id,it]));
-const HAS=Object.keys(NEWS);
-const ALLCNT=HAS.reduce((s,id)=>s+NEWS[id].length,0);
-const SRCS=[...new Set(HAS.flatMap(id=>NEWS[id].map(it=>it[2]).filter(Boolean)))];
+let NEWS={},HAS=[],ALLCNT=0,SRCS=[],ST={},ALLM=null;
+const LIVE_BY_ID={};
+const LIVE_KEYS=new Set();
+const urlKey=u=>{let s=String(u||'').trim().toLowerCase();if(!s)return '';s=s.replace(/^https?:\/\//,'').replace(/^www\./,'');s=s.split('#')[0].split('?')[0].replace(/\/+$/,'');return s};
+const titleKey=t=>nq(t).replace(/[^a-zа-я0-9]+/g,' ').trim().slice(0,70);
 
 /* ---------- форматы ---------- */
 const fmtN=(v,d)=>{d=d==null?1:d;return v==null||!isFinite(v)?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:d})};
@@ -225,9 +229,24 @@ function mood(items){
  return {idx,p,n:ng,c,cnt:items.length};
 }
 const moodCls=idx=>idx>3?'pos':idx<-3?'neg':'neu';
-const ST={};for(const id of HAS)ST[id]=mood(NEWS[id]);
-const ALLM=mood(HAS.flatMap(id=>NEWS[id]));
 const idxTxt=v=>(v>0?'+':'')+v;
+function recalc(){
+ const merged={};for(const id in BASE_NEWS)merged[id]=(BASE_NEWS[id]||[]).slice();
+ LIVE_KEYS.clear();
+ for(const id in LIVE_BY_ID){
+  const cur=merged[id]||[];const seen=new Set(cur.map(x=>urlKey(x[4]))),seenT=new Set(cur.map(x=>titleKey(x[0])));
+  const add=[];
+  for(const it of LIVE_BY_ID[id]){const uk=urlKey(it[4]),tk=titleKey(it[0]);if((uk&&seen.has(uk))||(tk&&seenT.has(tk)))continue;if(uk)seen.add(uk);if(tk)seenT.add(tk);if(uk)LIVE_KEYS.add(uk);add.push(it);}
+  if(add.length)merged[id]=add.concat(cur).sort((a,b)=>String(b[3]||'').localeCompare(String(a[3]||'')));
+ }
+ NEWS=merged;
+ HAS=Object.keys(NEWS).filter(id=>NEWS[id]&&NEWS[id].length);
+ ALLCNT=HAS.reduce((s,id)=>s+NEWS[id].length,0);
+ SRCS=[...new Set(HAS.flatMap(id=>NEWS[id].map(it=>it[2]).filter(Boolean)))];
+ ST={};for(const id of HAS)ST[id]=mood(NEWS[id]);
+ ALLM=mood(HAS.flatMap(id=>NEWS[id]));
+}
+recalc();
 
 const bondStats=it=>{
  const bs=it.bonds||[];if(!bs.length)return null;
@@ -253,7 +272,7 @@ function renderKpis(){
  const m=ALLM,cl=moodCls(m.idx);
  $('kpis').innerHTML=
  `<div class="kpi tot"><span>Эмитентов в базе</span><b>${ISS.length}</b><small>${eq} с акциями · ${bd} с облигациями</small></div>`+
- `<div class="kpi items"><span>С новостями в снимке</span><b>${HAS.length}</b><small>из ${ISS.length} эмитентов</small></div>`+
+ `<div class="kpi items"><span>С новостями</span><b>${HAS.length}</b><small>из ${ISS.length} эмитентов</small></div>`+
  `<div class="kpi news"><span>Публикаций</span><b>${ALLCNT}</b><small>${SRCS.length} источников</small></div>`+
  `<div class="kpi mood ${cl}"><span>Новостной фон</span><b>${idxTxt(m.idx)}</b><small>${m.c.pos} позитив · ${m.c.neg} негатив · ${m.c.neu} нейтрально${m.c.mix?' · '+m.c.mix+' смешанно':''}</small></div>`;
 }
@@ -265,6 +284,7 @@ function secPrice(it){
  return `<span>${fmtPrice(s[1])} ₽</span> <em class="${dirCls(s[2])}">${pctTxt(s[2])}</em>`;
 }
 function renderSide(){
+ const ss=$('sidesub');if(ss)ss.textContent=`${HAS.length} эмитентов с публикациями · нажмите, чтобы отфильтровать ленту`;
  const ids=HAS.slice().sort((a,b)=>ST[b].cnt-ST[a].cnt||IM.get(a).n.localeCompare(IM.get(b).n,'ru'));
  $('side').innerHTML=ids.map(id=>{
   const it=IM.get(id),m=ST[id],cl=moodCls(m.idx),tot=(m.c.pos+m.c.neg+m.c.mix+m.c.neu)||1;
@@ -323,7 +343,8 @@ function cardHtml(x){
  const id=x.id,iss=IM.get(id),lbl=LAB[lb]||lb;
  const sTxt=(lb==='pos'||lb==='neg'||lb==='mix')?' · '+scoreTxt(sc):'';
  const u=urlOk(url)?url:'#';
- return `<article class="nc"><div class="ncm">${selId?'':`<button type="button" class="ich" data-id="${esc(id)}">${esc(iss?iss.n:id)}</button>`}<span class="src">${esc(src||'Источник')}</span><time datetime="${esc(dt)}">${fmtDT(dt)}</time><span class="lbl ${esc(lb)}">${esc(lbl)}${sTxt}</span><span class="tg">${esc(TAGS[tg]||'Прочее')}</span></div><h3><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></h3>${desc?`<p>${esc(desc)}</p>`:''}</article>`;
+ const fr=LIVE_KEYS.has(urlKey(url))?'<span class="fr">свежее</span>':'';
+ return `<article class="nc"><div class="ncm">${selId?'':`<button type="button" class="ich" data-id="${esc(id)}">${esc(iss?iss.n:id)}</button>`}<span class="src">${esc(src||'Источник')}</span><time datetime="${esc(dt)}">${fmtDT(dt)}</time>${fr}<span class="lbl ${esc(lb)}">${esc(lbl)}${sTxt}</span><span class="tg">${esc(TAGS[tg]||'Прочее')}</span></div><h3><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></h3>${desc?`<p>${esc(desc)}</p>`:''}</article>`;
 }
 function renderFeed(){
  const arr=getItems();
@@ -333,14 +354,14 @@ function renderFeed(){
  if(selId){
   const total=(NEWS[selId]||[]).length;
   if(total)sub=`${total} публикаций эмитента${filt?` · показано ${arr.length}`:''} · фон ${idxTxt(ST[selId].idx)}`;
-  else sub='в снимке новостей по эмитенту нет';
+  else sub='публикаций по эмитенту пока нет';
  }else{
   sub=`${ALLCNT} публикаций · ${HAS.length} эмитентов${filt?` · показано ${arr.length}`:''} · фон ${idxTxt(ALLM.idx)}`;
  }
  $('fsub').textContent=sub;
  if(!arr.length){
   let h;
-  if(selId&&!(NEWS[selId]||[]).length)h=`<div class="hint"><b>Новостей по эмитенту ${esc(IM.get(selId).n)} в снимке нет</b>Публикации собраны по ${HAS.length} эмитентам с наиболее активным новостным потоком. Выберите другого эмитента в списке справа или нажмите «Все эмитенты».</div>`;
+  if(selId&&!(NEWS[selId]||[]).length)h=`<div class="hint"><b>Публикаций по эмитенту ${esc(IM.get(selId).n)} пока нет</b>Свежие новости подгружаются с сервера при открытии страницы и по кнопке «Обновить». Если публикаций нет — выберите другого эмитента в списке справа или нажмите «Все эмитенты».</div>`;
   else h=`<div class="hint"><b>Под выбранные фильтры ничего не попало</b>Снимите фильтр тональности или темы — или вернитесь ко всем эмитентам.</div>`;
   $('feed').innerHTML=h;
  }else $('feed').innerHTML=arr.map(cardHtml).join('');
@@ -384,6 +405,7 @@ function selectIssuer(id){
  if(!IM.has(id))return;
  selId=id;$('q').value=IM.get(id).n;$('qclear').hidden=false;
  closeList();$('q').blur();renderAll();save();
+ loadIssuerLive(id,false);
 }
 function resetIssuer(){
  selId=null;$('q').value='';$('qclear').hidden=true;closeList();renderAll();save();
@@ -394,6 +416,50 @@ function fillTags(){
  if(tag&&!cnt[tag])tag='';
  $('tag').innerHTML='<option value="">Все темы</option>'+tags.map(t=>`<option value="${esc(t)}">${esc(TAGS[t]||t)} · ${cnt[t]}</option>`).join('');
  $('tag').value=tag;
+}
+
+/* ---------- свежие новости с сервера ---------- */
+let liveFetchedAt=null,liveOk=false,liveBusy=false,liveErr='';
+const shortDT=iso=>{const d=new Date(iso);if(isNaN(d))return '';try{return d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'})}catch(e){return ''}};
+function updateStatus(){
+ const s=$('status');
+ if(liveOk&&liveFetchedAt)s.textContent='Свежие: '+shortDT(liveFetchedAt)+' МСК · снимок '+"26.12.2026, 10:35 MSK".split(',')[0];
+ else if(liveErr)s.textContent='Снимок: '+"26.12.2026, 10:35 MSK"+' · свежие недоступны';
+ else s.textContent='Снимок: '+"26.12.2026, 10:35 MSK";
+}
+function addLive(j){
+ const nw=(j&&j.news)||{};
+ let added=0;
+ for(const id in nw){
+  const arr=nw[id]||[];if(!arr.length)continue;
+  const cur=LIVE_BY_ID[id]||[];const seen=new Set(cur.map(x=>urlKey(x[4])));
+  for(const it of arr){const k=urlKey(it[4]);if(k&&seen.has(k))continue;if(k)seen.add(k);cur.push(it);added++}
+  LIVE_BY_ID[id]=cur;
+ }
+ if(j&&j.fetchedAt){const t=Date.parse(j.fetchedAt);if(!liveFetchedAt||t>Date.parse(liveFetchedAt))liveFetchedAt=j.fetchedAt;}
+ if(added){recalc();fillTags();renderKpis();renderAll();}
+ return added;
+}
+async function loadLive(force){
+ if(liveBusy)return;
+ liveBusy=true;const btn=$('refresh');if(btn){btn.disabled=true;btn.textContent='Обновление…'}
+ try{
+  const r=await fetch('/api/news?'+(force?'force=1&':'')+'_='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(!j||!j.ok)throw new Error((j&&j.error)||'ответ сервера');
+  liveOk=true;liveErr='';addLive(j);
+ }catch(e){liveErr=String((e&&e.message)||e);}
+ finally{liveBusy=false;if(btn){btn.disabled=false;btn.textContent='Обновить'}updateStatus();}
+}
+async function loadIssuerLive(id,force){
+ try{
+  const r=await fetch('/api/news?issuer='+encodeURIComponent(id)+(force?'&force=1':'')+'&_='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;
+  const j=await r.json();
+  if(!j||!j.ok)return;
+  liveOk=true;liveErr='';addLive(j);updateStatus();
+ }catch(e){}
 }
 
 /* ---------- события ---------- */
@@ -423,9 +489,12 @@ $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?
 setTheme(store.get('theme')==='light'?'light':'dark');
 fillTags();
 renderKpis();
-$('status').textContent='Снимок: '+"26.12.2026, 10:35 MSK";
+updateStatus();
 if(selId){const it=IM.get(selId);if(it){$('q').value=it.n;$('qclear').hidden=false}}
 renderAll();
+if($('refresh'))$('refresh').onclick=()=>{loadLive(true);if(selId)loadIssuerLive(selId,true)};
+loadLive(false);
+if(selId)loadIssuerLive(selId,false);
 
 </script>
 </body>
