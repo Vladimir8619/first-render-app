@@ -585,6 +585,11 @@ def payments():
     return send_from_directory(app.static_folder, "payments.html")
 
 
+@app.get("/news")
+def news():
+    return send_from_directory(app.static_folder, "news.html")
+
+
 @app.get("/api/health")
 def api_health():
     return jsonify({"ok": True})
