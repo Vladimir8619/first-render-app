@@ -360,22 +360,49 @@ def match_ids(normtxt):
 
 # --- загрузка лент и кэш ------------------------------------------------------
 
-_LOCK_STATE = {"ts": 0.0, "news": {}, "feeds": [], "fetchedAt": None, "total": 0}
+_LOCK_STATE = {"ts": 0.0, "news": {}, "feeds": [], "fetchedAt": None, "checkedAt": None,
+               "total": 0, "building": False, "started": 0.0, "token": None, "nextTry": 0.0}
 _ISS_CACHE = {}
+FEEDS_DEADLINE = 9.0       # максимум ждём ленты при сборке
+STALE_BUILD_SEC = 18.0     # зависшую сборку считаем брошенной и разрешаем новую
 
 
 def _fetch_feed(feed):
     try:
-        raw = _fetch_retry(feed["url"], timeout=7, attempts=2)
+        raw = _fetch(feed["url"], timeout=5)
         items = parse_feed(raw, feed["name"])
         return {"id": feed["id"], "name": feed["name"], "ok": True, "n": len(items), "items": items}
     except Exception as exc:  # noqa: BLE001
         return {"id": feed["id"], "name": feed["name"], "ok": False, "n": 0, "err": str(exc)[:140], "items": []}
 
 
+def _gather_feeds():
+    """Параллельно читает ленты в фоновых потоках-демонах и ждёт не дольше FEEDS_DEADLINE."""
+    results = [None] * len(FEEDS)
+
+    def job(i, feed):
+        results[i] = _fetch_feed(feed)
+
+    threads = []
+    for i, f in enumerate(FEEDS):
+        t = threading.Thread(target=job, args=(i, f), daemon=True)
+        t.start()
+        threads.append(t)
+    deadline = time.time() + FEEDS_DEADLINE
+    for t in threads:
+        t.join(max(0.0, deadline - time.time()))
+    out = []
+    for i, f in enumerate(FEEDS):
+        r = results[i]
+        if r is None:
+            out.append({"id": f["id"], "name": f["name"], "ok": False, "n": 0, "err": "timeout", "items": []})
+        else:
+            out.append(r)
+    return out
+
+
 def _build_general():
-    with ThreadPoolExecutor(max_workers=len(FEEDS)) as ex:
-        res = [f.result() for f in [ex.submit(_fetch_feed, f) for f in FEEDS]]
+    res = _gather_feeds()
     now = _now_utc()
     cutoff = now - timedelta(days=MAX_AGE_DAYS)
     feeds_stat = []
@@ -410,12 +437,28 @@ def _build_general():
     total = sum(len(v) for v in out.values())
     ok_count = sum(1 for f in feeds_stat if f["ok"])
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    if ok_count == 0:
-        # все ленты недоступны — не кэшируем надолго, пробуем снова через ~30 секунд
-        _LOCK_STATE.update({"ts": time.time() - FEED_TTL + 30, "feeds": feeds_stat,
-                            "fetchedAt": _LOCK_STATE.get("fetchedAt") or stamp})
-        return
-    _LOCK_STATE.update({"ts": time.time(), "news": out, "feeds": feeds_stat, "fetchedAt": stamp, "total": total})
+    with _LOCK:
+        _LOCK_STATE["checkedAt"] = stamp
+        _LOCK_STATE["feeds"] = feeds_stat
+        if ok_count > 0:
+            _LOCK_STATE.update({"ts": time.time(), "news": out, "fetchedAt": stamp,
+                                "total": total, "nextTry": 0.0})
+        else:
+            # все ленты недоступны — повторная фоновая попытка не раньше чем через 30 секунд
+            _LOCK_STATE["nextTry"] = time.time() + 30
+
+
+def _refresh_general(tok):
+    try:
+        _build_general()
+    except Exception:  # noqa: BLE001
+        with _LOCK:
+            _LOCK_STATE["checkedAt"] = _now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")
+            _LOCK_STATE["nextTry"] = time.time() + 15
+    finally:
+        with _LOCK:
+            if _LOCK_STATE.get("token") == tok:
+                _LOCK_STATE["building"] = False
 
 
 def _bing_url(query):
@@ -430,7 +473,7 @@ def _bing_items(iid):
         return {"ok": False, "n": 0, "err": "unknown issuer", "items": []}
     q = re.sub(r"^[+\-\s]+", "", rec["q"] or "").strip() or iid
     try:
-        raw = _fetch_retry(_bing_url(q), timeout=8, attempts=2)
+        raw = _fetch(_bing_url(q), timeout=6)
         items = parse_feed(raw, "Bing News")
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "n": 0, "err": str(exc)[:140], "items": []}
@@ -472,44 +515,92 @@ def _merge(a, b):
     return out[:PER_ISSUER_LIMIT]
 
 
-def get_news(issuer=None, force=False):
-    """Вернуть свежие новости: все эмитенты или один (issuer — id эмитента)."""
-    now = time.time()
+def _refresh_issuer(iid, tok):
+    try:
+        b = _bing_items(iid)
+    except Exception as exc:  # noqa: BLE001
+        b = {"ok": False, "n": 0, "err": str(exc)[:140], "items": []}
     with _LOCK:
-        _load_index()
-        iid = None
-        if issuer:
-            iid = str(issuer).strip()
-            if iid not in _MATCH["issuers"]:
-                up = iid.upper()
-                if up in _MATCH["issuers"]:
-                    iid = up
-                else:
-                    raise ValueError("unknown issuer")
-        gts = _LOCK_STATE["ts"]
+        rec = _ISS_CACHE.get(iid)
+        if not rec or rec.get("token") != tok:
+            return
+        rec["ts"] = time.time()
+        rec["items"] = b["items"]
+        rec["bing"] = {"ok": b["ok"], "n": b["n"], **({"err": b["err"]} if not b["ok"] else {})}
+        rec["building"] = False
+
+
+def get_news(issuer=None, force=False):
+    """Вернуть свежие новости, не блокируя запрос: сборка идёт в фоне, ответ помечен loading."""
+    now = time.time()
+    _load_index()
+    iid = None
+    if issuer:
+        iid = str(issuer).strip()
+        if iid not in _MATCH["issuers"]:
+            up = iid.upper()
+            if up in _MATCH["issuers"]:
+                iid = up
+            else:
+                raise ValueError("unknown issuer")
+
+    # --- общие ленты: при необходимости запускаем фоновую сборку ---
+    start_general = None
+    with _LOCK:
+        st = _LOCK_STATE
+        building = bool(st["building"]) and (now - st["started"] < STALE_BUILD_SEC)
+        if st["building"] and not building:
+            st["building"] = False
+        gts = st["ts"]
         fresh = bool(gts) and (now - gts < FEED_TTL)
-        want = force or not gts or not fresh
-        if want and (not gts or now - gts >= MIN_FORCE_GAP):
-            _build_general()
-        was_cached = bool(_LOCK_STATE["ts"]) and (now - _LOCK_STATE["ts"] < FEED_TTL) and not force
+        blocked = now < st.get("nextTry", 0.0)
+        gap_ok = (now - st["started"]) >= MIN_FORCE_GAP
+        want = (not gts and not blocked) or (gts and force and gap_ok) or (not fresh and not blocked)
+        if not building and want and (not gts or not fresh or force):
+            start_general = now
+            st["building"] = True
+            st["started"] = now
+            st["token"] = start_general
+            building = True
         base = {
             "ok": True,
-            "fetchedAt": _LOCK_STATE["fetchedAt"],
-            "cached": was_cached,
-            "feeds": _LOCK_STATE["feeds"],
-            "total": _LOCK_STATE["total"],
+            "loading": bool(building),
+            "fetchedAt": st["fetchedAt"],
+            "checkedAt": st["checkedAt"],
+            "feeds": list(st["feeds"]),
+            "news": st["news"],
+            "total": st["total"],
         }
-        if not iid:
-            base["news"] = _LOCK_STATE["news"]
-            return base
-        rec = _ISS_CACHE.get(iid)
-        ttl = ISSUER_TTL if (rec and rec.get("bing", {}).get("ok")) else 60
-        need = (not rec) or (force and now - rec["ts"] >= MIN_FORCE_GAP) or (now - rec["ts"] >= ttl)
-        if need:
-            b = _bing_items(iid)
-            rec = {"ts": time.time(), "items": b["items"],
-                   "bing": {"ok": b["ok"], "n": b["n"], **({"err": b["err"]} if not b["ok"] else {})}}
-            _ISS_CACHE[iid] = rec
-        merged = _merge(_LOCK_STATE["news"].get(iid, []), rec["items"])
-        base.update({"issuer": iid, "bing": rec["bing"], "news": {iid: merged}, "total": len(merged)})
+    if start_general is not None:
+        threading.Thread(target=_refresh_general, args=(start_general,), daemon=True).start()
+    if not iid:
         return base
+
+    # --- конкретный эмитент: Bing News в фоне ---
+    start_iss = None
+    with _LOCK:
+        rec = _ISS_CACHE.get(iid)
+        ibuilding = bool(rec and rec.get("building")) and (now - rec.get("bstart", 0.0) < STALE_BUILD_SEC)
+        if rec and rec.get("building") and not ibuilding:
+            rec["building"] = False
+        ok_prev = bool(rec and rec.get("bing", {}).get("ok"))
+        ttl = ISSUER_TTL if ok_prev else 60
+        last_ts = rec.get("ts", 0.0) if rec else 0.0
+        if not ibuilding and ((not rec) or (force and now - last_ts >= MIN_FORCE_GAP) or (now - last_ts >= ttl)):
+            if rec is None:
+                rec = {"ts": 0.0, "items": [], "bing": {"ok": False, "n": 0}}
+                _ISS_CACHE[iid] = rec
+            start_iss = now
+            rec["building"] = True
+            rec["bstart"] = now
+            rec["token"] = start_iss
+            ibuilding = True
+        items = rec["items"] if rec else []
+        bing = rec["bing"] if rec else {"ok": False, "n": 0}
+    if start_iss is not None:
+        threading.Thread(target=_refresh_issuer, args=(iid, start_iss), daemon=True).start()
+    merged = _merge(base["news"].get(iid, []), items)
+    out = dict(base)
+    out.update({"loading": bool(ibuilding or base["loading"]), "issuer": iid, "bing": bing,
+                "news": {iid: merged}, "total": len(merged)})
+    return out

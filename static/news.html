@@ -443,22 +443,36 @@ function addLive(j){
 async function loadLive(force){
  if(liveBusy)return;
  liveBusy=true;const btn=$('refresh');if(btn){btn.disabled=true;btn.textContent='Обновление…'}
+ let first=true;
  try{
-  const r=await fetch('/api/news?'+(force?'force=1&':'')+'_='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=await r.json();
-  if(!j||!j.ok)throw new Error((j&&j.error)||'ответ сервера');
-  liveOk=true;liveErr='';addLive(j);
+  for(let i=0;i<24;i++){
+   const r=await fetch('/api/news?'+(force&&first?'force=1&':'')+'_='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const j=await r.json();
+   if(!j||!j.ok)throw new Error((j&&j.error)||'ответ сервера');
+   if(j.fetchedAt){liveOk=true;liveErr='';addLive(j);updateStatus();}
+   if(!j.loading){if(!j.fetchedAt)liveErr='ленты недоступны';break;}
+   if(first)$('status').textContent='Загружаю свежие новости…';
+   first=false;
+   await new Promise(r=>setTimeout(r,i===0?600:1400));
+  }
  }catch(e){liveErr=String((e&&e.message)||e);}
  finally{liveBusy=false;if(btn){btn.disabled=false;btn.textContent='Обновить'}updateStatus();}
 }
 async function loadIssuerLive(id,force){
  try{
-  const r=await fetch('/api/news?issuer='+encodeURIComponent(id)+(force?'&force=1':'')+'&_='+Date.now(),{cache:'no-store'});
-  if(!r.ok)return;
-  const j=await r.json();
-  if(!j||!j.ok)return;
-  liveOk=true;liveErr='';addLive(j);updateStatus();
+  let first=true;
+  for(let i=0;i<20;i++){
+   const useForce=force&&first;first=false;
+   const r=await fetch('/api/news?issuer='+encodeURIComponent(id)+(useForce?'&force=1':'')+'&_='+Date.now(),{cache:'no-store'});
+   if(!r.ok)return;
+   const j=await r.json();
+   if(!j||!j.ok)return;
+   const arr=j.news&&j.news[id];
+   if((arr&&arr.length)||(j.bing&&j.bing.ok)){liveOk=true;liveErr='';addLive(j);updateStatus();}
+   if(!j.loading)break;
+   await new Promise(r=>setTimeout(r,i===0?600:1400));
+  }
  }catch(e){}
 }
 
